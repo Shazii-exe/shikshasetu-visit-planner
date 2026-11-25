@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Rethink and follow-up{% endblock %}
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">Step 4: Review</p>
+  <h1>Rethink and follow-up</h1>
+  <p class="lead">Visits are not always the answer. Here we check which children need a different plan, and whether visits are working.</p>
+</div>
+
+<section>
+  <h2>Rethink review</h2>
+  <p>These children already had 2 or more visits and still come to school less than half the time. We do not send a third visit. A person looks at why visits are not working.</p>
+  <div class="two-col">
+  {% for r in rethink %}
+    {% set s = r.student %}
+    <article class="card rethink">
+      <h3 class="child-id">{{ r.id }} <span class="muted">School {{ r.school }}</span></h3>
+      <p><span class="chip chip-{{ r.group|lower }}">{{ r.group }} risk</span> <strong>{{ r.score }} points</strong></p>
+      <p>{{ s.past_visits }} visits so far, attendance still {{ s.attendance }}%.</p>
+      <p class="label-strong">Questions for the review:</p>
+      <ul class="tight">
+        <li>What reasons did the past visits record?</li>
+        <li>Does the family need something a visit cannot give, like transport, a scheme, or health help?</li>
+        <li>Should the school or another partner take the lead?</li>
+      </ul>
+    </article>
+  {% else %}
+    <p class="card">No children need a rethink review right now.</p>
+  {% endfor %}
+  </div>
+</section>
+
+<section>
+  <div class="section-head">
+    <h2>4-week checks</h2>
+    <form method="post" action="{{ url_for('simulate') }}">
+      <button type="submit" class="btn btn-secondary">Simulate 4 weeks later</button>
+    </form>
+  </div>
+  <p>Four weeks after a visit, the coordinator enters the child's new attendance to see if the visit helped. The demo button moves the demo date forward 28 days so you can try it.</p>
+
+  {% if due %}
+  <div class="two-col">
+    {% for d in due %}
+    <form method="post" action="{{ url_for('record_check') }}" class="card check-card">
+      <h3 class="child-id">{{ d.student.id }} <span class="muted">School {{ d.student.school }}</span></h3>
+      <p>Visited on {{ d.last_visit|nice_date }}. Attendance before: <strong>{{ d.student.attendance }}%</strong></p>
+      <input type="hidden" name="student_id" value="{{ d.student.id }}">
+      <div class="field">
+        <label for="att-{{ d.student.id }}">New attendance for {{ d.student.id }} (%)</label>
+        <input type="number" id="att-{{ d.student.id }}" name="new_attendance" min="0" max="100" required inputmode="numeric">
+      </div>
+      <button type="submit" class="btn btn-primary">Save check</button>
+    </form>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="card">No child is due for a 4-week check today.</p>
+  {% endif %}
+
+  {% if waiting %}
+  <h3>Visited, check not due yet</h3>
+  <ul class="plain-list">
+    {% for w in waiting %}<li>{{ w.student.id }} (School {{ w.student.school }}): visited {{ w.last_visit|nice_date }}, check due {{ w.due_on|nice_date }}.</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if results %}
+  <h3>Check results</h3>
+  <div class="card table-wrap">
+  <table>
+    <thead><tr><th scope="col">Date</th><th scope="col">Child</th><th scope="col">Attendance change</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+    {% for c in results %}
+      <tr>
+        <td>{{ c.check_date|nice_date }}</td>
+        <th scope="row">{{ c.student_id }}</th>
+        <td>{{ c.change.text }}</td>
+        <td>{% if c.change.diff > 0 %}<span class="status status-ok">Better</span>{% elif c.change.diff < 0 %}<span class="status status-no">Worse</span>{% else %}<span class="status">Same</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

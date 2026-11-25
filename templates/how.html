@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}How it works{% endblock %}
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">Help</p>
+  <h1>How it works</h1>
+  <p class="lead">A short guide for coordinators. No maths degree needed.</p>
+</div>
+
+<div class="how-grid">
+  <article class="card how">
+    <span class="step-num big">1</span>
+    <h2>Share the visits</h2>
+    <p>We can do 100 home visits a week: 5 workers, 4 visits a day, 5 days. Each visit costs Rs 250, so the week costs Rs 25,000.</p>
+    <p>For each school we count the school days lost: <em>students x the share of days they miss</em>. A school of 100 children with 65% attendance loses 100 x 35% = 35 days.</p>
+    <p>Schools that lose more days get more of the 100 visits. We round so the total is exactly 100, giving any spare visit to the school that was closest to getting one more.</p>
+  </article>
+
+  <article class="card how">
+    <span class="step-num big">2</span>
+    <h2>Rank the children</h2>
+    <p>Each child gets risk points from 0 to 100. Four things add points:</p>
+    <ul class="tight">
+      <li><strong>Attendance (up to 50):</strong> missing more school days adds more.</li>
+      <li><strong>Test score (up to 25):</strong> a lower last score adds more.</li>
+      <li><strong>Distance (up to 15):</strong> living further away adds more, up to 10 km.</li>
+      <li><strong>Never visited (10):</strong> a child nobody has visited yet gets 10.</li>
+    </ul>
+    <p>50 points or more is <strong>High</strong>. 35 to 49.9 is <strong>Medium</strong>. Under 35 is <strong>Low</strong>. Press "Show the sum" on any child to see every step.</p>
+  </article>
+
+  <article class="card how">
+    <span class="step-num big">3</span>
+    <h2>Decide and visit</h2>
+    <p>The tool only suggests. Rules, in order:</p>
+    <ul class="tight">
+      <li><strong>Rethink review:</strong> 2 or more visits and attendance still under 50%. No third visit; a person looks at why.</li>
+      <li><strong>Learning support:</strong> comes to school (75% or more) but scored under 50. They need class help, not a home visit.</li>
+      <li><strong>Monitor:</strong> Low risk. Keep an eye on them.</li>
+      <li><strong>Cooldown:</strong> visited in the last 28 days. Wait.</li>
+      <li><strong>Visit queue:</strong> everyone else. A coordinator must approve each visit.</li>
+    </ul>
+  </article>
+
+  <article class="card how">
+    <span class="step-num big">4</span>
+    <h2>Review</h2>
+    <p>Field workers log what they found and why the child misses school. Four weeks later, the coordinator enters the new attendance to see if the visit helped.</p>
+    <p>On Settings you can change the weights, test if the top children stay the same under other weights, and see what happens if distance counted for nothing.</p>
+  </article>
+</div>
+
+<section class="card">
+  <h2>What this tool does not do</h2>
+  <ul class="tight">
+    <li>It does not use caste, religion, gender or any other protected detail.</li>
+    <li>It does not send anyone on a visit by itself. A person approves every visit.</li>
+    <li>It does not use machine learning or any outside service. Every number can be checked by hand.</li>
+    <li>The data here is a made-up demo sample of 12 children. Real schools have many more.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Trying the demo</h2>
+  <ol class="tight">
+    <li>As Coordinator, open Ranking and approve a few visits.</li>
+    <li>Switch to Field worker at the top. Open My visit list and log a visit.</li>
+    <li>Switch back. See the school progress, the cost, and the child in cooldown.</li>
+    <li>On Rethink and follow-up, press "Simulate 4 weeks later" and enter the new attendance.</li>
+    <li>Press "Reset demo" at any time to start again.</li>
+  </ol>
+</section>
+{% endblock %}

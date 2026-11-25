@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Ranking{% endblock %}
+{% set next_url = request.full_path %}
+{% macro legend() %}
+<ul class="legend" aria-label="Bar colours">
+  <li><span class="sw seg-attendance" aria-hidden="true"></span>Attendance</li>
+  <li><span class="sw seg-score" aria-hidden="true"></span>Test score</li>
+  <li><span class="sw seg-distance" aria-hidden="true"></span>Distance</li>
+  <li><span class="sw seg-never" aria-hidden="true"></span>Never visited</li>
+</ul>
+{% endmacro %}
+
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">Step 2: Rank children</p>
+  <h1>Who needs a visit first?</h1>
+  <p class="lead">Each child gets risk points from 0 to 100. More points means more worry. The tool suggests; a person decides.</p>
+</div>
+
+<div class="toolbar card">
+  <form method="get" class="filter">
+    <label for="school">Show school</label>
+    <select id="school" name="school">
+      <option value="">All schools</option>
+      {% for s in schools %}<option value="{{ s.id }}" {% if school == s.id %}selected{% endif %}>School {{ s.id }} ({{ st.quotas[s.id] }} visits)</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary">Show</button>
+  </form>
+  <div class="toolbar-right">
+    <button type="button" class="btn btn-secondary" id="compare-toggle" aria-pressed="false">Compare two children</button>
+  </div>
+</div>
+
+<p class="weights-note">Using weights: attendance {{ st.settings.weights.attendance }}, test score {{ st.settings.weights.score }}, distance {{ st.settings.weights.distance }}, never visited {{ st.settings.weights.never }}. High from {{ st.settings.cutoffs.high }}, Medium from {{ st.settings.cutoffs.medium }}. <a href="{{ url_for('settings') }}">Change in Settings</a></p>
+
+{% if not school %}
+<p class="info">Each school has its own visit quota. Pick one school above to see where its quota line falls.</p>
+{% elif not cut.reached %}
+<p class="info">School {{ school }} has <strong>{{ cut.quota }} visits</strong> this week and only <strong>{{ cut.queued }}</strong> {{ 'child is' if cut.queued == 1 else 'children are' }} in the visit queue in this sample, so everyone queued is above the line.</p>
+{% endif %}
+
+{{ legend() }}
+
+<div id="compare-panel" class="card compare-panel" hidden aria-live="polite">
+  <h2>Compare two children</h2>
+  <p id="compare-help">Tap "Pick to compare" on two children.</p>
+  <div id="compare-result"></div>
+  <button type="button" class="btn btn-ghost" id="compare-clear">Clear picks</button>
+</div>
+
+<ol class="rank-list">
+{% for r in rows %}
+  {% set s = r.student %}
+  <li class="rank-card card group-{{ r.group|lower }}" id="card-{{ r.id }}">
+    <div class="rank-badge" aria-label="Rank {{ r.rank }}"><span>#{{ r.rank }}</span></div>
+
+    <div class="rank-body">
+      <div class="rank-top">
+        <h2 class="child-id">{{ r.id }}</h2>
+        <span class="muted">School {{ r.school }}</span>
+        <span class="chip chip-{{ r.group|lower }}">{{ r.group }} risk</span>
+        {% if r.inside_quota %}<span class="tag">Inside School {{ r.school }} quota ({{ r.queue_position }} of {{ st.quotas[r.school] }})</span>{% endif %}
+        {% if r.inside_quota == False %}<span class="tag tag-warn">Below School {{ r.school }} quota line</span>{% endif %}
+      </div>
+
+      <dl class="inputs">
+        <div><dt>Attendance</dt><dd>{{ s.attendance }}%{% if s.attendance != s.base_attendance %} <small>(was {{ s.base_attendance }}%)</small>{% endif %}</dd></div>
+        <div><dt>Last test</dt><dd>{{ s.prev_score }} / 100</dd></div>
+        <div><dt>Distance</dt><dd>{{ s.distance_km }} km</dd></div>
+        <div><dt>Past visits</dt><dd>{{ s.past_visits }}</dd></div>
+      </dl>
+
+      <div class="bar" role="img" aria-label="Points: attendance {{ r.parts_shown.attendance }}, test score {{ r.parts_shown.score }}, distance {{ r.parts_shown.distance }}, never visited {{ r.parts_shown.never }}, out of 100">
+        {% for k in ['attendance', 'score', 'distance', 'never'] %}
+          {% if r.parts[k] > 0 %}<span class="seg seg-{{ k }}" style="width: {{ r.parts[k] }}%"><span class="seg-txt">{{ r.parts_shown[k] }}</span></span>{% endif %}
+        {% endfor %}
+      </div>
+      <p class="bar-key">Attendance {{ r.parts_shown.attendance }} + Test score {{ r.parts_shown.score }} + Distance {{ r.parts_shown.distance }} + Never visited {{ r.parts_shown.never }}</p>
+
+      <p class="reason">{{ r.reason }}</p>
+      <p class="action action-{{ r.action.code }}"><strong>Suggested: {{ r.action.label }}.</strong> {{ r.action.why }}</p>
+
+      <div class="row-buttons">
+        <button type="button" class="btn btn-secondary" data-toggle="sum-{{ r.id }}" aria-expanded="false" aria-controls="sum-{{ r.id }}">Show the sum</button>
+        <button type="button" class="btn btn-ghost pick" data-pick="{{ r.id }}" aria-pressed="false" hidden>Pick to compare</button>
+      </div>
+
+      <div id="sum-{{ r.id }}" class="worked" hidden>
+        <h3>The full sum for {{ r.id }}</h3>
+        <table>
+          <thead><tr><th scope="col">Part</th><th scope="col">Sum</th><th scope="col">Points</th></tr></thead>
+          <tbody>
+          {% for line in r.sum.lines %}
+            <tr><th scope="row">{{ line.label }}</th><td><code>{{ line.sum }}</code></td><td>{{ line.points }}</td></tr>
+          {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><th scope="row">Total</th><td>Add the four parts</td><td><strong>{{ r.sum.exact }}</strong></td></tr>
+            <tr><th scope="row">Shown as</th><td>Rounded half up to 1 decimal</td><td><strong>{{ r.sum.shown }}</strong></td></tr>
+          </tfoot>
+        </table>
+        <p class="note">Group: {{ r.score }} is {{ r.group }} (High from {{ st.settings.cutoffs.high }}, Medium from {{ st.settings.cutoffs.medium }}, Low below).</p>
+      </div>
+    </div>
+
+    <div class="rank-side">
+      <div class="total"><span class="total-num">{{ r.score }}</span><span class="total-label">points of 100</span></div>
+      {% include "_approval.html" %}
+    </div>
+  </li>
+  {% if school and cut %}
+    {% if cut.reached and r.rank == cut.after_rank %}
+      <li class="cut-line" role="separator"><span>Quota line: School {{ school }} has {{ cut.quota }} visits. Children below this line wait for next week.</span></li>
+    {% elif not cut.reached and loop.last %}
+      <li class="cut-line cut-open" role="separator"><span>Quota line: {{ cut.queued }} of {{ cut.quota }} visits used by this sample. The other {{ cut.quota - cut.queued }} would go to children not in the demo data.</span></li>
+    {% endif %}
+  {% endif %}
+{% else %}
+  <li class="card">No children for this school in the sample.</li>
+{% endfor %}
+</ol>
+{% endblock %}
+
+{% block scripts %}
+<script>window.COMPARE_URL = "{{ url_for('api_compare') }}";</script>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Schools overview{% endblock %}
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">Step 1: Share visits</p>
+  <h1>Schools overview</h1>
+  <p class="lead">We have 100 home visits this week. Schools that lose more school days get more visits.</p>
+</div>
+
+<section class="stats" aria-label="This week in numbers">
+  <div class="stat">
+    <span class="stat-label">Students enrolled</span>
+    <span class="stat-num">{{ enrolled }}</span>
+    <span class="stat-sub">across 10 schools</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Visits this week</span>
+    <span class="stat-num">100</span>
+    <span class="stat-sub">5 workers x 4 a day x 5 days</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Visits done</span>
+    <span class="stat-num">{{ st.this_week|length }}</span>
+    <span class="stat-sub">of 100 this week</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Budget</span>
+    <span class="stat-num">{{ st.money.budget|rupees }}</span>
+    <span class="stat-sub">Spent {{ st.money.spent|rupees }}, left {{ st.money.left|rupees }}</span>
+  </div>
+</section>
+
+<div class="section-head">
+  <h2>Visits for each school</h2>
+  <button type="button" class="btn btn-secondary" data-toggle="math" aria-expanded="false" aria-controls="math">Show the math</button>
+</div>
+
+<section id="math" class="card math" hidden>
+  <h3>How the 100 visits were shared</h3>
+  <ol class="plain-steps">
+    <li><strong>Days missed</strong> = students enrolled x (100 - attendance) / 100.</li>
+    <li><strong>Fair share</strong> = 100 x this school's days missed / all days missed ({{ split.total_days_missed }}).</li>
+    <li>Every school first gets the whole number part. The visits left over go, one each, to the schools with the biggest leftover fraction. That makes the total exactly 100.</li>
+  </ol>
+  <div class="table-wrap">
+  <table>
+    <caption class="sr-only">Visit split by school</caption>
+    <thead><tr><th scope="col">School</th><th scope="col">Enrolled</th><th scope="col">Attendance</th><th scope="col">Days missed</th><th scope="col">Fair share</th><th scope="col">Whole part</th><th scope="col">Leftover</th><th scope="col">Extra visit?</th><th scope="col">Visits</th></tr></thead>
+    <tbody>
+    {% for r in split.rows %}
+      <tr>
+        <th scope="row">School {{ r.id }}</th>
+        <td>{{ r.enrolled }}</td>
+        <td>{{ r.attendance }}%</td>
+        <td>{{ r.days_missed }}</td>
+        <td>{{ r.raw }}</td>
+        <td>{{ r.floor }}</td>
+        <td>{{ r.remainder }}</td>
+        <td>{{ 'Yes, +1' if r.got_extra else 'No' }}</td>
+        <td><strong>{{ r.quota }}</strong></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><th scope="row">Total</th><td>{{ split.rows|sum(attribute='enrolled') }}</td><td></td><td>{{ split.total_days_missed }}</td><td>100.000</td><td>{{ split.rows|sum(attribute='floor') }}</td><td></td><td>{{ split.rows|selectattr('got_extra')|list|length }} extra</td><td><strong>{{ split.rows|sum(attribute='quota') }}</strong></td></tr></tfoot>
+  </table>
+  </div>
+</section>
+
+<section class="school-grid" aria-label="Schools">
+  {% for c in cards %}
+  <article class="card school">
+    <header class="school-head">
+      <h3>School {{ c.id }}</h3>
+      <span class="quota"><span class="quota-num">{{ c.quota }}</span> visits</span>
+    </header>
+    <p class="school-att">Attendance <strong>{{ c.attendance }}%</strong></p>
+    <p class="sum-line">{{ c.enrolled }} students x {{ c.missed_pct }}% missed = <strong>{{ c.days_missed }} days missed</strong></p>
+    <div class="progress-label" id="prog-{{ c.id }}">{{ c.done }} done of {{ c.quota }}</div>
+    <div class="progress" role="progressbar" aria-labelledby="prog-{{ c.id }}" aria-valuemin="0" aria-valuemax="{{ c.quota }}" aria-valuenow="{{ c.done }}">
+      <span style="width: {{ (100 * c.done / c.quota) if c.quota else 0 }}%"></span>
+    </div>
+    <p class="note">Sample has {{ c.sample|length }} {{ 'child' if c.sample|length == 1 else 'children' }} here: {{ c.sample|join(', ') }}.
+      The other {{ c.quota - c.sample|length if c.quota > c.sample|length else 0 }} visits would go to children not in this demo.</p>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

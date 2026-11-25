@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Visit log{% endblock %}
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">Step 4: Review</p>
+  <h1>Visit log</h1>
+  <p class="lead">Every visit the field team has saved. Newest first.</p>
+</div>
+
+<form method="get" class="toolbar card">
+  <div class="filter">
+    <label for="school">School</label>
+    <select id="school" name="school">
+      <option value="">All schools</option>
+      {% for s in schools %}<option value="{{ s.id }}" {% if school == s.id %}selected{% endif %}>School {{ s.id }}</option>{% endfor %}
+    </select>
+    <label for="reason">Reason</label>
+    <select id="reason" name="reason">
+      <option value="">All reasons</option>
+      {% for code, name in reasons.items() %}<option value="{{ code }}" {% if reason == code %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('visit_log_csv', school=school, reason=reason) }}">Download CSV</a>
+</form>
+
+<p class="note">{{ visits|length }} {{ 'visit' if visits|length == 1 else 'visits' }} shown. This week: {{ st.this_week|length }} visits, cost {{ st.money.spent|rupees }}.</p>
+
+{% if visits %}
+<div class="card table-wrap">
+<table>
+  <caption class="sr-only">Visit log</caption>
+  <thead><tr><th scope="col">Date</th><th scope="col">Child</th><th scope="col">School</th><th scope="col">Found at home</th><th scope="col">Reason</th><th scope="col">Action taken</th><th scope="col">Follow-up</th><th scope="col">Note</th></tr></thead>
+  <tbody>
+  {% for v in visits %}
+    <tr>
+      <td>{{ v.visit_date|nice_date }}</td>
+      <th scope="row">{{ v.student_id }}</th>
+      <td>{{ v.school }}</td>
+      <td>{{ 'Yes' if v.found_home else 'No' }}</td>
+      <td>{{ reasons[v.reason] }}</td>
+      <td>{{ v.action_taken }}</td>
+      <td>{{ 'Yes' if v.follow_up else 'No' }}</td>
+      <td>{{ v.note }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="card empty"><h2>No visits yet</h2><p>Approve some visits, switch to Field worker, and log them.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ShikshaSetu Visit Planner{% endblock %} | ShikshaSetu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Domine:wght@500;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <nav class="sidebar" aria-label="Main menu">
+    <a class="brand" href="{{ url_for('home') }}">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <span><strong>ShikshaSetu</strong><br><small>Visit Planner</small></span>
+    </a>
+    {% set ep = request.endpoint %}
+    {% macro link(endpoint, label) %}
+      <a href="{{ url_for(endpoint) }}" {% if ep == endpoint %}aria-current="page" class="active"{% endif %}>{{ label }}</a>
+    {% endmacro %}
+    {% if role == 'coordinator' %}
+      <div class="step"><span class="step-num">1</span> Share visits</div>
+      {{ link('schools', 'Schools overview') }}
+      <div class="step"><span class="step-num">2</span> Rank children</div>
+      {{ link('ranking', 'Ranking') }}
+      <div class="step"><span class="step-num">3</span> Decide and visit</div>
+      {{ link('approvals', 'Approvals') }}
+      <div class="step"><span class="step-num">4</span> Review</div>
+      {{ link('visit_log', 'Visit log') }}
+      {{ link('review', 'Rethink and follow-up') }}
+      {{ link('settings', 'Settings and fairness') }}
+    {% else %}
+      <div class="step"><span class="step-num">3</span> Decide and visit</div>
+      {{ link('todo', 'My visit list') }}
+      {{ link('log_visit', 'Log a visit') }}
+    {% endif %}
+    <div class="step step-plain">Help</div>
+    {{ link('how', 'How it works') }}
+    <p class="sidebar-note">No caste, religion or gender data is used anywhere in this tool.</p>
+  </nav>
+
+  <div class="main-col">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="badge-demo">Demo data, synthetic</span>
+        <span class="today">Demo date: <strong>{{ demo_today|nice_date }}</strong></span>
+      </div>
+      <div class="topbar-right">
+        <form method="post" action="{{ url_for('switch_role') }}" class="role-switch">
+          <span class="role-label" id="role-label">Viewing as</span>
+          <div role="group" aria-labelledby="role-label" class="seg">
+            {% for key, name in roles.items() %}
+              <button type="submit" name="role" value="{{ key }}" class="seg-btn{% if role == key %} on{% endif %}"
+                      aria-pressed="{{ 'true' if role == key else 'false' }}">{{ name }}</button>
+            {% endfor %}
+          </div>
+        </form>
+        <form method="post" action="{{ url_for('reset_demo') }}">
+          <button type="submit" class="btn btn-ghost">Reset demo</button>
+        </form>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div class="flash" role="status">
+            {% for m in messages %}<p>{{ m }}</p>{% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

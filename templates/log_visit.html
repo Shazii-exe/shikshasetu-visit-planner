@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Log a visit{% endblock %}
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">Step 3: Decide and visit</p>
+  <h1>Log a visit</h1>
+  <p class="lead">Fill this in after each home visit. It updates the child, the school's progress and the weekly cost.</p>
+</div>
+
+{% if errors %}
+  <div class="errors" role="alert">
+    <h2>Please fix these</h2>
+    <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+{% endif %}
+
+{% if not approved %}
+  <div class="card empty">
+    <h2>No approved visits to log</h2>
+    <p>A visit can only be logged after the coordinator approves it.</p>
+  </div>
+{% else %}
+{% set chosen = form.get('student_id') or preselect %}
+<form method="post" class="card form-card">
+  <div class="field">
+    <label for="student_id">Child</label>
+    <select id="student_id" name="student_id" required>
+      <option value="">Choose a child</option>
+      {% for r in approved %}<option value="{{ r.id }}" {% if chosen == r.id %}selected{% endif %}>{{ r.id }}, School {{ r.school }}, {{ r.student.distance_km }} km</option>{% endfor %}
+    </select>
+  </div>
+
+  <div class="field-row">
+    <fieldset class="field">
+      <legend>Found at home?</legend>
+      <label class="choice"><input type="radio" name="found_home" value="yes" required {% if form.get('found_home') == 'yes' %}checked{% endif %}> Yes</label>
+      <label class="choice"><input type="radio" name="found_home" value="no" {% if form.get('found_home') == 'no' %}checked{% endif %}> No</label>
+    </fieldset>
+    <fieldset class="field">
+      <legend>Follow-up needed?</legend>
+      <label class="choice"><input type="radio" name="follow_up" value="yes" required {% if form.get('follow_up') == 'yes' %}checked{% endif %}> Yes</label>
+      <label class="choice"><input type="radio" name="follow_up" value="no" {% if form.get('follow_up') == 'no' %}checked{% endif %}> No</label>
+    </fieldset>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="reason">Main reason for missing school</label>
+      <select id="reason" name="reason" required>
+        <option value="">Choose a reason</option>
+        {% for code, name in reasons.items() %}<option value="{{ code }}" {% if form.get('reason') == code %}selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="action_taken">Action taken</label>
+      <select id="action_taken" name="action_taken" required>
+        <option value="">Choose an action</option>
+        {% for a in actions %}<option {% if form.get('action_taken') == a %}selected{% endif %}>{{ a }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="visit_date">Visit date</label>
+      <input type="date" id="visit_date" name="visit_date" required max="{{ st.today.isoformat() }}" value="{{ form.get('visit_date') or st.today.isoformat() }}">
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="note">Note <span class="muted">(optional, no names please)</span></label>
+    <textarea id="note" name="note" rows="3" maxlength="500">{{ form.get('note', '') }}</textarea>
+  </div>
+
+  <p class="note">Saving will: add 1 to the child's visit count, stop them being queued for 28 days, add 1 to the school's progress, and add Rs 250 to this week's cost.</p>
+  <button type="submit" class="btn btn-primary">Save visit</button>
+</form>
+{% endif %}
+{% endblock %}

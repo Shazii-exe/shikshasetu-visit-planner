@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My visit list{% endblock %}
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">Step 3: Decide and visit</p>
+  <h1>My visit list</h1>
+  <p class="lead">These visits are approved by the coordinator. Highest risk first.</p>
+</div>
+
+{% if not approved %}
+  <div class="card empty">
+    <h2>No approved visits yet</h2>
+    <p>Ask the coordinator to approve visits on the Ranking or Approvals page. Then they will show up here.</p>
+  </div>
+{% endif %}
+
+<ol class="todo-list">
+{% for r in approved %}
+  {% set s = r.student %}
+  <li class="card todo">
+    <div class="todo-main">
+      <h2 class="child-id">{{ r.id }} <span class="muted">School {{ r.school }}</span></h2>
+      <p><span class="chip chip-{{ r.group|lower }}">{{ r.group }} risk</span> Approved on {{ r.approval.decided_on|nice_date }}</p>
+      <dl class="inputs">
+        <div><dt>Distance</dt><dd>{{ s.distance_km }} km</dd></div>
+        <div><dt>Attendance</dt><dd>{{ s.attendance }}%</dd></div>
+        <div><dt>Past visits</dt><dd>{{ s.past_visits }}</dd></div>
+      </dl>
+      <p class="reason">{{ r.reason }}</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('log_visit', child=r.id) }}">Log this visit</a>
+  </li>
+{% endfor %}
+</ol>
+{% endblock %}

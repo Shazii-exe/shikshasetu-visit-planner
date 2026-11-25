@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Approvals{% endblock %}
+{% set next_url = url_for('approvals') %}
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">Step 3: Decide and visit</p>
+  <h1>Approvals</h1>
+  <p class="lead">Every visit needs a person to say yes before it happens. Only children in the visit queue are shown here.</p>
+</div>
+
+{% set approved = queue|selectattr('approval')|selectattr('approval.status', 'equalto', 'approved')|list %}
+<section class="stats" aria-label="Approval counts">
+  <div class="stat"><span class="stat-label">In the visit queue</span><span class="stat-num">{{ queue|length }}</span><span class="stat-sub">children</span></div>
+  <div class="stat"><span class="stat-label">Approved</span><span class="stat-num">{{ approved|length }}</span><span class="stat-sub">on the field list</span></div>
+  <div class="stat"><span class="stat-label">Cost if all approved are visited</span><span class="stat-num">{{ (approved|length * 250)|rupees }}</span><span class="stat-sub">Rs 250 each</span></div>
+  <div class="stat"><span class="stat-label">Budget left this week</span><span class="stat-num">{{ st.money.left|rupees }}</span><span class="stat-sub">of {{ st.money.budget|rupees }}</span></div>
+</section>
+
+{% if not queue %}
+  <p class="card">Nobody is in the visit queue right now.</p>
+{% endif %}
+<ul class="approve-list">
+{% for r in queue %}
+  <li class="card approve-row">
+    <div>
+      <h2 class="child-id">#{{ r.rank }} {{ r.id }} <span class="muted">School {{ r.school }}</span></h2>
+      <p><span class="chip chip-{{ r.group|lower }}">{{ r.group }} risk</span> <strong>{{ r.score }} points</strong></p>
+      <p class="reason">{{ r.reason }}</p>
+    </div>
+    {% include "_approval.html" %}
+  </li>
+{% endfor %}
+</ul>
+<p class="note">Children marked Rethink review, Monitor or Cooldown are not shown. See them on the <a href="{{ url_for('ranking') }}">Ranking</a> page.</p>
+{% endblock %}

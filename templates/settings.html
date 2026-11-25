@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Settings and fairness{% endblock %}
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">Step 4: Review</p>
+  <h1>Settings and fairness</h1>
+  <p class="lead">Try different weights and watch the ranking change. Then check if the ranking is steady and fair.</p>
+</div>
+
+<div class="settings-grid">
+<form method="post" class="card" id="weights-form">
+  <h2>Weights</h2>
+  <p>The four weights always add up to 100. Moving one slider gently moves the others.</p>
+  {% for k in factors %}
+  <div class="slider">
+    <label for="w-{{ k }}">{{ factor_labels[k] }}</label>
+    <input type="range" id="w-{{ k }}" name="{{ k }}" min="0" max="100" step="1" value="{{ s.weights[k] }}" data-weight="{{ k }}" aria-describedby="wv-{{ k }}">
+    <output id="wv-{{ k }}" for="w-{{ k }}">{{ s.weights[k] }}</output>
+  </div>
+  {% endfor %}
+  <p class="sum-check">Total: <strong id="w-total">{{ s.weights.values()|sum }}</strong> of 100</p>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="distance_cap">Distance cap (km)</label>
+      <input type="number" id="distance_cap" name="distance_cap" min="1" max="50" value="{{ s.distance_cap }}" data-live>
+      <small>Living this far or further gets full distance points.</small>
+    </div>
+    <div class="field">
+      <label for="high">High risk from</label>
+      <input type="number" id="high" name="high" min="1" max="100" value="{{ s.cutoffs.high }}" data-live>
+    </div>
+    <div class="field">
+      <label for="medium">Medium risk from</label>
+      <input type="number" id="medium" name="medium" min="1" max="99" value="{{ s.cutoffs.medium }}" data-live>
+    </div>
+  </div>
+  <div class="row-buttons">
+    <button type="submit" class="btn btn-primary">Save settings</button>
+    <button type="submit" name="baseline" value="1" class="btn btn-secondary" formnovalidate>Back to baseline</button>
+  </div>
+</form>
+
+<section class="card" aria-labelledby="live-h">
+  <h2 id="live-h">Live ranking</h2>
+  <p class="note">Preview only, until you press Save. Arrows show the move compared with the saved ranking.</p>
+  <ol id="live-list" class="live-list" aria-live="polite">
+    {% for r in st.rows %}
+      <li><span class="live-rank">#{{ r.rank }}</span> <strong>{{ r.id }}</strong> <span class="live-score">{{ r.score }}</span> <span class="chip chip-{{ r.group|lower }}">{{ r.group }}</span> <span class="live-move">same place</span></li>
+    {% endfor %}
+  </ol>
+</section>
+</div>
+
+<section class="card">
+  <h2>Stability test: who stays in the top {{ stability.n }}?</h2>
+  <p>We ran the ranking with {{ stability.total_runs }} different weight sets. If the same children stay on top, the ranking does not depend on one lucky choice of weights.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Weight set</th><th scope="col">Attendance / Score / Distance / Never</th>{% for i in range(stability.n) %}<th scope="col">Top {{ i + 1 }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for run in stability.runs %}
+      <tr>
+        <th scope="row">{{ run.name }}</th>
+        <td>{{ run.weights.attendance }} / {{ run.weights.score }} / {{ run.weights.distance }} / {{ run.weights.never }}</td>
+        {% for sid in run.top %}<td{% if sid not in stability.always %} class="odd-one"{% endif %}>{{ sid }}{% if sid not in stability.always %} <small>(not every time)</small>{% endif %}</td>{% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="finding"><strong>What the code found:</strong>
+    {% if stability.always %}{{ stability.always|join(', ') }} {{ 'is' if stability.always|length == 1 else 'are' }} in the top {{ stability.n }} in all {{ stability.total_runs }} runs.{% else %}No child is in the top {{ stability.n }} in every run.{% endif %}
+    {% for sid, c in stability.counts.items() if c < stability.total_runs %}{{ sid }} is in the top {{ stability.n }} in {{ c }} of {{ stability.total_runs }} runs. {% endfor %}
+  </p>
+</section>
+
+<section class="card">
+  <h2>Fairness check: what if distance counted for nothing?</h2>
+  <p>Distance gives extra points to children who live far away, because visits there are harder and these families are often more cut off. But it could also push a near child down unfairly. Here we compare the current ranking with one where distance weight is 0 (the other weights are scaled up to {{ fairness.nodist_weights.attendance }} / {{ fairness.nodist_weights.score }} / 0 / {{ fairness.nodist_weights.never }}).</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Child</th><th scope="col">Distance</th><th scope="col">Rank now</th><th scope="col">Points now</th><th scope="col">Rank without distance</th><th scope="col">Points without distance</th><th scope="col">Change</th></tr></thead>
+    <tbody>
+    {% for x in fairness.rows %}
+      <tr>
+        <th scope="row">{{ x.id }}</th>
+        <td>{{ x.distance_km }} km</td>
+        <td>#{{ x.normal_rank }}</td>
+        <td>{{ x.normal_score }} ({{ x.normal_group }})</td>
+        <td>#{{ x.nodist_rank }}</td>
+        <td>{{ x.nodist_score }} ({{ x.nodist_group }})</td>
+        <td>{% if x.moved > 0 %}Up {{ x.moved }}{% elif x.moved < 0 %}Down {{ -x.moved }}{% else %}Same{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="finding"><strong>What the code found:</strong>
+    {% if fairness.moved %}{{ fairness.moved|length }} of {{ fairness.rows|length }} children change place:
+      {% for x in fairness.moved %}{{ x.id }} ({{ x.distance_km }} km) moves {{ 'up' if x.moved > 0 else 'down' }} {{ x.moved|abs }}{{ ', ' if not loop.last else '.' }}{% endfor %}
+    {% else %}No child changes place.{% endif %}
+    {% if fairness.group_changes %}{{ fairness.group_changes|length }} {{ 'child changes' if fairness.group_changes|length == 1 else 'children change' }} risk group.{% else %}No child changes risk group.{% endif %}
+  </p>
+  <p class="note">No protected attributes (caste, religion, gender) are stored or used anywhere in this tool. The only inputs are attendance, last test score, distance and past visits.</p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>window.LIVE_URL = "{{ url_for('api_ranking') }}";</script>
+{% endblock %}

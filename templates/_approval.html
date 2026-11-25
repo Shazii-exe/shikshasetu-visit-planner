@@ -1,0 +1,27 @@
+{# Approve / Reject controls for one ranked row `r`. Needs `next_url`. #}
+<div class="approval">
+{% if r.action.code == 'visit' %}
+  {% if r.approval and r.approval.status == 'approved' %}
+    <p class="status status-ok">Approved on {{ r.approval.decided_on|nice_date }}. On the field worker's list.</p>
+    <form method="post" action="{{ url_for('approve') }}">
+      <input type="hidden" name="student_id" value="{{ r.id }}"><input type="hidden" name="next" value="{{ next_url }}">
+      <button type="submit" name="decision" value="undo" class="btn btn-ghost">Undo</button>
+    </form>
+  {% elif r.approval and r.approval.status == 'rejected' %}
+    <p class="status status-no">Rejected on {{ r.approval.decided_on|nice_date }}. No visit will be made.</p>
+    <form method="post" action="{{ url_for('approve') }}">
+      <input type="hidden" name="student_id" value="{{ r.id }}"><input type="hidden" name="next" value="{{ next_url }}">
+      <button type="submit" name="decision" value="undo" class="btn btn-ghost">Undo</button>
+    </form>
+  {% else %}
+    <p class="status">Waiting for a person to decide.</p>
+    <form method="post" action="{{ url_for('approve') }}" class="approve-buttons">
+      <input type="hidden" name="student_id" value="{{ r.id }}"><input type="hidden" name="next" value="{{ next_url }}">
+      <button type="submit" name="decision" value="approved" class="btn btn-primary">Approve visit for {{ r.id }}</button>
+      <button type="submit" name="decision" value="rejected" class="btn btn-secondary">Reject</button>
+    </form>
+  {% endif %}
+{% else %}
+  <p class="status">No approval needed: {{ r.action.label|lower }}.</p>
+{% endif %}
+</div>
