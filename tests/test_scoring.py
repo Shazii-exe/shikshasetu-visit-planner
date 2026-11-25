@@ -107,6 +107,13 @@ def test_quota_marks_inside_line():
     assert scoring.cut_line(school1, 1)["reached"] is False
 
 
+def test_compare_two_children():
+    rows = {r["id"]: r for r in scoring.rank_students(STUDENTS)}
+    result = scoring.compare(rows["ST012"], rows["ST007"])
+    assert result["gap"] == Decimal("3.00")
+    assert result["summary"].startswith("ST012 is 3.00 points higher than ST007")
+
+
 # Settings, stability, fairness ---------------------------------------------
 
 def test_rebalance_keeps_total_100():

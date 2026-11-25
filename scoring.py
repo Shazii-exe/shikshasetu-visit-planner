@@ -297,6 +297,26 @@ def cut_line(rows, quota):
     return {"after_rank": None, "queued": len(queued), "quota": quota, "reached": False}
 
 
+def compare(row_a, row_b):
+    """Put two ranked children side by side and say where the gap comes from."""
+    factors = []
+    for k in FACTORS:
+        a, b = row_a["parts"][k], row_b["parts"][k]
+        factors.append({"key": k, "label": FACTOR_LABELS[k], "a": round_half_up(a, Decimal("0.01")),
+                        "b": round_half_up(b, Decimal("0.01")), "diff": round_half_up(a - b, Decimal("0.01"))})
+    gap = row_a["exact"] - row_b["exact"]
+    biggest = max(factors, key=lambda f: (abs(f["diff"]), -FACTORS.index(f["key"])))
+    if gap == 0:
+        summary = f"{row_a['id']} and {row_b['id']} have the same score."
+    else:
+        hi, lo = (row_a, row_b) if gap > 0 else (row_b, row_a)
+        summary = (f"{hi['id']} is {round_half_up(abs(gap), Decimal('0.01'))} points higher than {lo['id']}. "
+                   f"The biggest difference is {biggest['label'].lower()} "
+                   f"({abs(biggest['diff'])} points).")
+    return {"a": row_a["id"], "b": row_b["id"], "factors": factors,
+            "gap": round_half_up(gap, Decimal("0.01")), "summary": summary}
+
+
 def rebalance_weights(weights, changed, new_value):
     """Move one slider and nudge the other three so the total stays 100.
 
