@@ -10,12 +10,19 @@
 </ul>
 {% endmacro %}
 
-{% block content %}
-<div class="page-head">
-  <p class="eyebrow">Step 2: Rank children</p>
+{% block hero %}
+<section class="hero">
+  <div class="hero-blob b1" aria-hidden="true"></div>
+  <div class="hero-inner">
+  <p class="hero-eyebrow">Step 2: Rank children</p>
   <h1>Who needs a visit first?</h1>
-  <p class="lead">Each child gets risk points from 0 to 100. More points means more worry. The tool suggests; a person decides.</p>
-</div>
+  <p class="hero-lead">Each child gets risk points from 0 to 100. More points means more worry. The tool suggests; a person decides.</p>
+  </div>
+  <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"/></svg>
+</section>
+{% endblock %}
+
+{% block content %}
 
 <div class="toolbar card">
   <form method="get" class="filter">

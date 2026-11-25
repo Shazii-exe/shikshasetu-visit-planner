@@ -1,11 +1,18 @@
 {% extends "base.html" %}
 {% block title %}My visit list{% endblock %}
-{% block content %}
-<div class="page-head">
-  <p class="eyebrow">Step 3: Decide and visit</p>
+{% block hero %}
+<section class="hero">
+  <div class="hero-blob b1" aria-hidden="true"></div>
+  <div class="hero-inner">
+  <p class="hero-eyebrow">Step 3: Decide and visit</p>
   <h1>My visit list</h1>
-  <p class="lead">These visits are approved by the coordinator. Highest risk first.</p>
-</div>
+  <p class="hero-lead">These visits are approved by the coordinator. Highest risk first.</p>
+  </div>
+  <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"/></svg>
+</section>
+{% endblock %}
+
+{% block content %}
 
 {% if not approved %}
   <div class="card empty">

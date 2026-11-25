@@ -53,7 +53,7 @@
     requestAnimationFrame(step);
   }
   if (!calm) {
-    var counters = document.querySelectorAll(".stat-num, .quota-num, .total-num");
+    var counters = document.querySelectorAll(".stat-num, .quota-num, .total-num, .big-num");
     if ("IntersectionObserver" in window) {
       var co = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
@@ -65,7 +65,7 @@
   }
 
   // Header gets a shadow once the page scrolls.
-  var topbar = document.querySelector(".topbar");
+  var topbar = document.querySelector(".site-header");
   if (topbar) {
     var onScroll = function () { topbar.classList.toggle("scrolled", window.scrollY > 8); };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -105,6 +105,18 @@
       });
     });
   }
+
+  // Review dropdown in the header: close on outside click or Escape.
+  var drops = document.querySelectorAll(".nav-drop");
+  document.addEventListener("click", function (ev) {
+    drops.forEach(function (d) { if (!d.contains(ev.target)) d.open = false; });
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape") return;
+    drops.forEach(function (d) {
+      if (d.open) { d.open = false; d.querySelector("summary").focus(); }
+    });
+  });
 
   // Show / hide panels ("Show the sum", "Show the math") with a smooth height change.
   function openPanel(panel) {

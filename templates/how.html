@@ -1,11 +1,18 @@
 {% extends "base.html" %}
 {% block title %}How it works{% endblock %}
-{% block content %}
-<div class="page-head">
-  <p class="eyebrow">Help</p>
+{% block hero %}
+<section class="hero">
+  <div class="hero-blob b1" aria-hidden="true"></div>
+  <div class="hero-inner">
+  <p class="hero-eyebrow">Help</p>
   <h1>How it works</h1>
-  <p class="lead">A short guide for coordinators. No maths degree needed.</p>
-</div>
+  <p class="hero-lead">A short guide for coordinators. No maths degree needed.</p>
+  </div>
+  <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"/></svg>
+</section>
+{% endblock %}
+
+{% block content %}
 
 <div class="how-grid">
   <article class="card how">

@@ -11,7 +11,7 @@ import app as webapp  # noqa: E402
 import db  # noqa: E402
 
 EM_DASH = chr(0x2014)
-PAGES = ["/schools", "/ranking", "/ranking?school=10", "/approvals", "/log", "/review", "/settings", "/how"]
+PAGES = ["/", "/schools", "/ranking", "/ranking?school=10", "/approvals", "/log", "/review", "/settings", "/how"]
 
 
 @pytest.fixture

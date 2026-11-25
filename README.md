@@ -34,7 +34,7 @@ Think of the app as a kitchen.
 | `db.py` | A small SQLite file that remembers approvals, visits, 4-week checks and settings. | The notebook on the fridge. |
 | `app.py` | The Flask web routes. It reads the pantry and the notebook, asks the recipe book for answers, and shows them. | The waiter. It carries food but never cooks. |
 | `templates/` | The HTML pages (Jinja). | The plates. |
-| `static/` | One CSS file for the look, one for motion, and a small JS file. | The table decoration. |
+| `static/` | `style.css` for the parts, `site.css` for the website layout (top menu, heroes, footer), `motion.css` for animation, and a small JS file. | The table decoration. |
 | `tests/` | pytest checks that the recipe gives the exact numbers from the case study. | The taste test. |
 
 Important rule: **all maths lives in `scoring.py`**. Even the live sliders on the Settings page ask the server, and the server asks `scoring.py`. The JavaScript only moves things on screen.
@@ -43,6 +43,7 @@ Important rule: **all maths lives in `scoring.py`**. Even the live sliders on th
 
 | Step | Page | Who sees it |
 |---|---|---|
+| Start | Home (hero, this week's numbers, top 4, the method) | Everyone |
 | 1 Share visits | Schools overview | Coordinator |
 | 2 Rank children | Ranking (the main page) | Coordinator |
 | 3 Decide and visit | Approvals | Coordinator |

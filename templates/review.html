@@ -1,11 +1,18 @@
 {% extends "base.html" %}
 {% block title %}Rethink and follow-up{% endblock %}
-{% block content %}
-<div class="page-head">
-  <p class="eyebrow">Step 4: Review</p>
+{% block hero %}
+<section class="hero">
+  <div class="hero-blob b1" aria-hidden="true"></div>
+  <div class="hero-inner">
+  <p class="hero-eyebrow">Step 4: Review</p>
   <h1>Rethink and follow-up</h1>
-  <p class="lead">Visits are not always the answer. Here we check which children need a different plan, and whether visits are working.</p>
-</div>
+  <p class="hero-lead">Visits are not always the answer. Here we check which children need a different plan, and whether visits are working.</p>
+  </div>
+  <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"/></svg>
+</section>
+{% endblock %}
+
+{% block content %}
 
 <section>
   <h2>Rethink review</h2>

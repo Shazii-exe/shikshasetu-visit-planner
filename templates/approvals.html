@@ -1,12 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Approvals{% endblock %}
 {% set next_url = url_for('approvals') %}
-{% block content %}
-<div class="page-head">
-  <p class="eyebrow">Step 3: Decide and visit</p>
+{% block hero %}
+<section class="hero">
+  <div class="hero-blob b1" aria-hidden="true"></div>
+  <div class="hero-inner">
+  <p class="hero-eyebrow">Step 3: Decide and visit</p>
   <h1>Approvals</h1>
-  <p class="lead">Every visit needs a person to say yes before it happens. Only children in the visit queue are shown here.</p>
-</div>
+  <p class="hero-lead">Every visit needs a person to say yes before it happens. Only children in the visit queue are shown here.</p>
+  </div>
+  <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"/></svg>
+</section>
+{% endblock %}
+
+{% block content %}
 
 {% set approved = queue|selectattr('approval')|selectattr('approval.status', 'equalto', 'approved')|list %}
 <section class="stats" aria-label="Approval counts">

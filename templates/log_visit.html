@@ -1,11 +1,18 @@
 {% extends "base.html" %}
 {% block title %}Log a visit{% endblock %}
-{% block content %}
-<div class="page-head">
-  <p class="eyebrow">Step 3: Decide and visit</p>
+{% block hero %}
+<section class="hero">
+  <div class="hero-blob b1" aria-hidden="true"></div>
+  <div class="hero-inner">
+  <p class="hero-eyebrow">Step 3: Decide and visit</p>
   <h1>Log a visit</h1>
-  <p class="lead">Fill this in after each home visit. It updates the child, the school's progress and the weekly cost.</p>
-</div>
+  <p class="hero-lead">Fill this in after each home visit. It updates the child, the school's progress and the weekly cost.</p>
+  </div>
+  <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"/></svg>
+</section>
+{% endblock %}
+
+{% block content %}
 
 {% if errors %}
   <div class="errors" role="alert">

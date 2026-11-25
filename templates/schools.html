@@ -1,11 +1,18 @@
 {% extends "base.html" %}
 {% block title %}Schools overview{% endblock %}
-{% block content %}
-<div class="page-head">
-  <p class="eyebrow">Step 1: Share visits</p>
+{% block hero %}
+<section class="hero">
+  <div class="hero-blob b1" aria-hidden="true"></div>
+  <div class="hero-inner">
+  <p class="hero-eyebrow">Step 1: Share visits</p>
   <h1>Schools overview</h1>
-  <p class="lead">We have 100 home visits this week. Schools that lose more school days get more visits.</p>
-</div>
+  <p class="hero-lead">We have 100 home visits this week. Schools that lose more school days get more visits.</p>
+  </div>
+  <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"/></svg>
+</section>
+{% endblock %}
+
+{% block content %}
 
 <section class="stats" aria-label="This week in numbers">
   <div class="stat">

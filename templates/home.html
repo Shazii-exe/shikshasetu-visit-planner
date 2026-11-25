@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block hero %}
+<section class="hero hero-home">
+  <div class="hero-blob b1" aria-hidden="true"></div>
+  <div class="hero-blob b2" aria-hidden="true"></div>
+  <div class="hero-inner hero-split">
+    <div>
+      <p class="hero-eyebrow">For the field team of a school non-profit</p>
+      <h1>Find the children who need a home visit <em>first</em>.</h1>
+      <p class="hero-lead">{{ enrolled }} students. 10 schools. Only 100 visits a week. ShikshaSetu shows who is most at risk of dropping out, explains every number, and lets a person make the call.</p>
+      <div class="hero-cta">
+        {% if role == 'coordinator' %}
+          <a class="btn btn-gold" href="{{ url_for('ranking') }}">See who needs a visit</a>
+        {% else %}
+          <a class="btn btn-gold" href="{{ url_for('todo') }}">Open my visit list</a>
+        {% endif %}
+        <a class="btn btn-outline-light" href="{{ url_for('how') }}">How it works</a>
+      </div>
+    </div>
+
+    <div class="hero-card" aria-label="This week at a glance">
+      <p class="hero-card-title">This week</p>
+      <div class="hero-card-grid">
+        <div><span class="big-num">100</span><span>visits to share</span></div>
+        <div><span class="big-num">{{ st.this_week|length }}</span><span>visits done</span></div>
+        <div><span class="big-num">{{ approved }}</span><span>approved, waiting</span></div>
+        <div><span class="big-num">{{ st.money.left|rupees }}</span><span>budget left</span></div>
+      </div>
+      {% set t = top[0] %}
+      <div class="hero-top">
+        <p><span class="chip chip-{{ t.group|lower }}">{{ t.group }} risk</span> Most at risk right now: <strong>{{ t.id }}</strong>, School {{ t.school }}</p>
+        <div class="bar" role="img" aria-label="{{ t.id }} has {{ t.score }} points out of 100">
+          {% for k in ['attendance', 'score', 'distance', 'never'] %}{% if t.parts[k] > 0 %}<span class="seg seg-{{ k }}" style="width: {{ t.parts[k] }}%"><span class="seg-txt">{{ t.parts_shown[k] }}</span></span>{% endif %}{% endfor %}
+        </div>
+        <p class="hero-top-score"><strong>{{ t.score }}</strong> of 100 points</p>
+      </div>
+    </div>
+  </div>
+  <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"/></svg>
+</section>
+{% endblock %}
+
+{% block content %}
+<section class="band">
+  <div class="band-head">
+    <p class="eyebrow">The method</p>
+    <h2 class="display">Four steps, every week</h2>
+    <p class="lead">The same simple loop, so anyone in the team can follow it and check it.</p>
+  </div>
+  <ol class="steps-row">
+    <li class="card step-card">
+      <span class="step-num big">1</span>
+      <h3>Share the visits</h3>
+      <p>Schools that lose more school days get more of the 100 visits. School {{ busiest[0] }} gets the most: {{ busiest[1] }}.</p>
+      {% if role == 'coordinator' %}<a class="arrow-link" href="{{ url_for('schools') }}">See the split</a>{% endif %}
+    </li>
+    <li class="card step-card">
+      <span class="step-num big">2</span>
+      <h3>Rank the children</h3>
+      <p>Each child gets 0 to 100 risk points from attendance, test score, distance and past visits.</p>
+      {% if role == 'coordinator' %}<a class="arrow-link" href="{{ url_for('ranking') }}">See the ranking</a>{% endif %}
+    </li>
+    <li class="card step-card">
+      <span class="step-num big">3</span>
+      <h3>Decide and visit</h3>
+      <p>{{ counts.get('visit', 0) }} children are suggested for a visit. A coordinator approves each one before anyone goes.</p>
+      {% if role == 'coordinator' %}<a class="arrow-link" href="{{ url_for('approvals') }}">Go to approvals</a>{% else %}<a class="arrow-link" href="{{ url_for('todo') }}">My visit list</a>{% endif %}
+    </li>
+    <li class="card step-card">
+      <span class="step-num big">4</span>
+      <h3>Review</h3>
+      <p>{{ counts.get('rethink', 0) }} children had 2 visits that did not help. They get a rethink, not a third visit.</p>
+      {% if role == 'coordinator' %}<a class="arrow-link" href="{{ url_for('review') }}">Open the review</a>{% endif %}
+    </li>
+  </ol>
+</section>
+
+<section class="band band-alt">
+  <div class="band-head">
+    <p class="eyebrow">Right now</p>
+    <h2 class="display">Top of the list this week</h2>
+    <p class="lead">The four children with the most risk points. Each one shows why.</p>
+  </div>
+  <div class="top-grid">
+    {% for r in top %}
+    <article class="card top-card">
+      <div class="top-card-head">
+        <span class="rank-pill">#{{ r.rank }}</span>
+        <h3>{{ r.id }}</h3>
+        <span class="muted">School {{ r.school }}</span>
+      </div>
+      <p class="top-score"><span class="total-num">{{ r.score }}</span> <span class="muted">points</span></p>
+      <div class="bar" role="img" aria-label="Attendance {{ r.parts_shown.attendance }}, test score {{ r.parts_shown.score }}, distance {{ r.parts_shown.distance }}, never visited {{ r.parts_shown.never }}">
+        {% for k in ['attendance', 'score', 'distance', 'never'] %}{% if r.parts[k] > 0 %}<span class="seg seg-{{ k }}" style="width: {{ r.parts[k] }}%"></span>{% endif %}{% endfor %}
+      </div>
+      <p class="reason">{{ r.reason }}</p>
+      <p class="action action-{{ r.action.code }}"><strong>{{ r.action.label }}</strong></p>
+    </article>
+    {% endfor %}
+  </div>
+  <ul class="legend" aria-label="Bar colours">
+    <li><span class="sw seg-attendance" aria-hidden="true"></span>Attendance</li>
+    <li><span class="sw seg-score" aria-hidden="true"></span>Test score</li>
+    <li><span class="sw seg-distance" aria-hidden="true"></span>Distance</li>
+    <li><span class="sw seg-never" aria-hidden="true"></span>Never visited</li>
+  </ul>
+  {% if role == 'coordinator' %}<p class="center"><a class="btn btn-primary" href="{{ url_for('ranking') }}">See all 12 children</a></p>{% endif %}
+</section>
+
+<section class="band">
+  <div class="band-head">
+    <p class="eyebrow">Trust</p>
+    <h2 class="display">Built to be checked, not trusted blindly</h2>
+  </div>
+  <div class="trust-grid">
+    <div class="trust">
+      <span class="trust-icon" aria-hidden="true">&#9878;</span>
+      <h3>Fair inputs only</h3>
+      <p>Only attendance, last test score, distance and past visits. No caste, religion or gender, ever.</p>
+    </div>
+    <div class="trust">
+      <span class="trust-icon" aria-hidden="true">&#9995;</span>
+      <h3>A person decides</h3>
+      <p>The tool suggests. Nobody is visited until a coordinator presses Approve.</p>
+    </div>
+    <div class="trust">
+      <span class="trust-icon" aria-hidden="true">&#10003;</span>
+      <h3>Steady results</h3>
+      <p>We tried {{ stability.total_runs }} different weight sets. {{ stability.always|join(', ') }} stayed in the top {{ stability.n }} every time.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

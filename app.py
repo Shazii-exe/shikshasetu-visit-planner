@@ -135,7 +135,15 @@ def nice_date(d):
 
 @app.route("/")
 def home():
-    return redirect(url_for("schools" if role() == "coordinator" else "todo"))
+    st = current_state()
+    stability = scoring.stability_test(st["students"], scoring.WEIGHT_SETS, st["settings"]["distance_cap"])
+    counts = {}
+    for r in st["rows"]:
+        counts[r["action"]["code"]] = counts.get(r["action"]["code"], 0) + 1
+    approved = sum(1 for r in st["rows"] if r["approval"] and r["approval"]["status"] == "approved")
+    return render_template("home.html", st=st, top=st["rows"][:4], counts=counts, approved=approved,
+                           stability=stability, enrolled=sum(s["enrolled"] for s in data.SCHOOLS),
+                           busiest=max(st["quotas"].items(), key=lambda kv: kv[1]))
 
 
 @app.post("/role")
