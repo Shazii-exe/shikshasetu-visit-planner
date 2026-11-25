@@ -51,7 +51,7 @@
       <div class="topbar-right">
         <form method="post" action="{{ url_for('switch_role') }}" class="role-switch">
           <span class="role-label" id="role-label">Viewing as</span>
-          <div role="group" aria-labelledby="role-label" class="seg">
+          <div role="group" aria-labelledby="role-label" class="role-seg">
             {% for key, name in roles.items() %}
               <button type="submit" name="role" value="{{ key }}" class="seg-btn{% if role == key %} on{% endif %}"
                       aria-pressed="{{ 'true' if role == key else 'false' }}">{{ name }}</button>
@@ -76,7 +76,7 @@
     </main>
   </div>
 </div>
-<script src="{{ url_for('static', filename='app.js') }}"></script>
 {% block scripts %}{% endblock %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

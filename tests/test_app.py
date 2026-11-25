@@ -10,6 +10,7 @@ os.environ["SHIKSHASETU_DB"] = os.path.join(tempfile.mkdtemp(), "test.db")
 import app as webapp  # noqa: E402
 import db  # noqa: E402
 
+EM_DASH = chr(0x2014)
 PAGES = ["/schools", "/ranking", "/ranking?school=10", "/approvals", "/log", "/review", "/settings", "/how"]
 
 
@@ -34,7 +35,7 @@ def test_every_coordinator_page_loads(client):
 
 def test_no_em_dashes_in_pages(client):
     for page in PAGES:
-        assert "—" not in client.get(page).get_data(as_text=True), page
+        assert EM_DASH not in client.get(page).get_data(as_text=True), page
 
 
 def test_field_worker_cannot_open_ranking(client):
