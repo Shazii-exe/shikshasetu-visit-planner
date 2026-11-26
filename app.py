@@ -122,6 +122,12 @@ def row_json(r):
     }
 
 
+@app.before_request
+def make_sure_db_exists():
+    """Recreate the demo database if the host cleared it (Vercel's /tmp can be wiped)."""
+    db.ensure()
+
+
 app.jinja_env.globals.update(chibi=chibi.chibi, icon=chibi.icon, kid_for=chibi.kid_for)
 
 

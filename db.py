@@ -12,7 +12,10 @@ from datetime import date, timedelta
 import scoring
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.environ.get("SHIKSHASETU_DB", os.path.join(BASE_DIR, "instance", "shikshasetu.db"))
+# On Vercel the code folder is read-only, so the demo database lives in /tmp there.
+# It is temporary: Vercel may start a fresh copy of the app, and then the demo starts clean.
+_DEFAULT_DIR = "/tmp" if os.environ.get("VERCEL") else os.path.join(BASE_DIR, "instance")
+DB_PATH = os.environ.get("SHIKSHASETU_DB", os.path.join(_DEFAULT_DIR, "shikshasetu.db"))
 
 SCHEMA = """
 DROP TABLE IF EXISTS settings;
