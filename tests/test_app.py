@@ -90,3 +90,33 @@ def test_live_ranking_endpoint_rebalances(client):
 def test_compare_endpoint(client):
     d = client.get("/api/compare?a=ST012&b=ST007").get_json()
     assert d["gap"] == "3.00"
+
+
+def test_next_only_redirects_within_the_site(client):
+    for bad in ["https://example.com", "//example.com", "/\\example.com"]:
+        r = client.post("/approve", data={"student_id": "ST012", "decision": "undo", "next": bad})
+        assert r.headers["Location"].endswith("/approvals"), bad
+    r = client.post("/approve", data={"student_id": "ST012", "decision": "undo", "next": "/ranking?school=10"})
+    assert r.headers["Location"].endswith("/ranking?school=10")
+
+
+def test_school_page_differs_by_role(client):
+    client.post("/approve", data={"student_id": "ST012", "decision": "approved"})
+    coord = client.get("/schools/10").get_data(as_text=True)
+    assert "Coordinator view" in coord and "Children in this school" in coord and "ST012" in coord
+    as_role(client, "field")
+    assert client.get("/schools").status_code == 200
+    field = client.get("/schools/10").get_data(as_text=True)
+    assert "Field worker view" in field and "Log this visit" in field and "ST012" in field
+    assert "Children in this school" not in field
+    assert "Budget" not in client.get("/schools").get_data(as_text=True)
+
+
+def test_unknown_school_is_404(client):
+    assert client.get("/schools/99").status_code == 404
+
+
+def test_every_page_has_chibis_and_sidebar(client):
+    for page in PAGES + ["/schools/5"]:
+        html = client.get(page).get_data(as_text=True)
+        assert 'class="side"' in html and "chibi" in html, page

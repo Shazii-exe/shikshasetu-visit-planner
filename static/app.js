@@ -5,7 +5,7 @@
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Scroll reveal: cards fade up one after another as they come into view.
-  var revealables = document.querySelectorAll("main .card, main .stat, main .school, main .how");
+  var revealables = document.querySelectorAll("main .card, main .stat, main .tile, main .how, main .trust");
   var seen = new Map();
   revealables.forEach(function (el) {
     var parent = el.parentElement;
@@ -65,7 +65,7 @@
   }
 
   // Header gets a shadow once the page scrolls.
-  var topbar = document.querySelector(".site-header");
+  var topbar = document.querySelector(".topbar");
   if (topbar) {
     var onScroll = function () { topbar.classList.toggle("scrolled", window.scrollY > 8); };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -106,17 +106,22 @@
     });
   }
 
-  // Review dropdown in the header: close on outside click or Escape.
-  var drops = document.querySelectorAll(".nav-drop");
-  document.addEventListener("click", function (ev) {
-    drops.forEach(function (d) { if (!d.contains(ev.target)) d.open = false; });
-  });
-  document.addEventListener("keydown", function (ev) {
-    if (ev.key !== "Escape") return;
-    drops.forEach(function (d) {
-      if (d.open) { d.open = false; d.querySelector("summary").focus(); }
+  // Phone menu: the sidebar slides in from the left. Escape or a tap outside closes it.
+  var side = document.getElementById("side");
+  var sideBtn = document.querySelector(".side-toggle");
+  if (side && sideBtn) {
+    var setSide = function (open) {
+      side.classList.toggle("open", open);
+      sideBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    sideBtn.addEventListener("click", function (ev) { ev.stopPropagation(); setSide(!side.classList.contains("open")); });
+    document.addEventListener("click", function (ev) {
+      if (side.classList.contains("open") && !side.contains(ev.target)) setSide(false);
     });
-  });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && side.classList.contains("open")) { setSide(false); sideBtn.focus(); }
+    });
+  }
 
   // Show / hide panels ("Show the sum", "Show the math") with a smooth height change.
   function openPanel(panel) {

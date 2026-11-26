@@ -34,7 +34,8 @@ Think of the app as a kitchen.
 | `db.py` | A small SQLite file that remembers approvals, visits, 4-week checks and settings. | The notebook on the fridge. |
 | `app.py` | The Flask web routes. It reads the pantry and the notebook, asks the recipe book for answers, and shows them. | The waiter. It carries food but never cooks. |
 | `templates/` | The HTML pages (Jinja). | The plates. |
-| `static/` | `style.css` for the parts, `site.css` for the website layout (top menu, heroes, footer), `motion.css` for animation, and a small JS file. | The table decoration. |
+| `chibi.py` | The chibi characters and sidebar icons, drawn as small SVG pictures. No data, no maths. | The stickers on the menu. |
+| `static/` | `style.css` for the parts, `motion.css` for animation, `theme.css` for the bright look (three colours: blue, sunny yellow, mint green) and the left sidebar, and a small JS file. | The table decoration. |
 | `tests/` | pytest checks that the recipe gives the exact numbers from the case study. | The taste test. |
 
 Important rule: **all maths lives in `scoring.py`**. Even the live sliders on the Settings page ask the server, and the server asks `scoring.py`. The JavaScript only moves things on screen.
@@ -44,7 +45,8 @@ Important rule: **all maths lives in `scoring.py`**. Even the live sliders on th
 | Step | Page | Who sees it |
 |---|---|---|
 | Start | Home (hero, this week's numbers, top 4, the method) | Everyone |
-| 1 Share visits | Schools overview | Coordinator |
+| 1 Share visits | Schools overview (tap a school to open it) | Both |
+| 1 Share visits | One school: coordinator sees children to decide on; field worker sees their approved visits there | Both |
 | 2 Rank children | Ranking (the main page) | Coordinator |
 | 3 Decide and visit | Approvals | Coordinator |
 | 3 Decide and visit | My visit list, Log a visit | Field worker |
@@ -53,7 +55,7 @@ Important rule: **all maths lives in `scoring.py`**. Even the live sliders on th
 | 4 Review | Settings and fairness | Coordinator |
 | Help | How it works | Everyone |
 
-The role switch at the top is saved in the browser session.
+The role switch at the top is saved in the browser session. The sidebar on the left changes with the role. On a phone it slides in from the menu button.
 
 ## The formulas, explained simply
 

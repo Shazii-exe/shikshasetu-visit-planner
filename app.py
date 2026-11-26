@@ -14,6 +14,7 @@ from functools import wraps
 from flask import (Flask, Response, abort, flash, jsonify, redirect, render_template, request,
                    session, url_for)
 
+import chibi
 import data
 import db
 import scoring
@@ -44,6 +45,14 @@ def needs(wanted):
             return view(*args, **kwargs)
         return inner
     return wrap
+
+
+def back_to(fallback):
+    """Where to go after a form: the form's `next` page, but only if it is a page on this site."""
+    target = request.form.get("next", "")
+    if target.startswith("/") and not target.startswith("//") and "\\" not in target:
+        return redirect(target)
+    return redirect(fallback)
 
 
 def week_start(day):
@@ -113,6 +122,9 @@ def row_json(r):
     }
 
 
+app.jinja_env.globals.update(chibi=chibi.chibi, icon=chibi.icon, kid_for=chibi.kid_for)
+
+
 @app.context_processor
 def inject():
     return {"role": role(), "roles": ROLES, "demo_today": db.today(), "reasons": REASONS,
@@ -165,7 +177,6 @@ def reset_demo():
 # 1. Share visits ------------------------------------------------------------
 
 @app.route("/schools")
-@needs("coordinator")
 def schools():
     st = current_state()
     split = scoring.split_visits(data.SCHOOLS, data.WEEKLY_VISITS)
@@ -177,10 +188,34 @@ def schools():
         in_sample.setdefault(s["school"], []).append(s["id"])
     cards = []
     for r in split["rows"]:
+        here = [x for x in st["rows"] if x["school"] == r["id"]]
         cards.append(dict(r, done=done.get(r["id"], 0), sample=in_sample.get(r["id"], []),
-                          missed_pct=100 - r["attendance"]))
+                          missed_pct=100 - r["attendance"],
+                          high=sum(1 for x in here if x["group"] == "High"),
+                          waiting=sum(1 for x in here if x["action"]["code"] == "visit" and not x["approval"]),
+                          approved=sum(1 for x in here if x["approval"] and x["approval"]["status"] == "approved")))
     return render_template("schools.html", st=st, split=split, cards=cards,
                            enrolled=sum(s["enrolled"] for s in data.SCHOOLS))
+
+
+@app.route("/schools/<int:sid>")
+def school_detail(sid):
+    """One school, seen by the coordinator (decide) or the field worker (go and visit)."""
+    if sid not in SCHOOLS_BY_ID:
+        abort(404)
+    st = current_state()
+    split = {r["id"]: r for r in scoring.split_visits(data.SCHOOLS, data.WEEKLY_VISITS)["rows"]}[sid]
+    rows = [r for r in st["rows"] if r["school"] == sid]
+    approved = sorted((r for r in rows if r["approval"] and r["approval"]["status"] == "approved"),
+                      key=lambda r: r["student"]["distance_km"])
+    visits = [v for v in st["visits"] if v["school"] == sid]
+    done = sum(1 for v in st["this_week"] if v["school"] == sid)
+    ids = sorted(SCHOOLS_BY_ID)
+    pos = ids.index(sid)
+    return render_template("school.html", st=st, school=SCHOOLS_BY_ID[sid], split=split, rows=rows,
+                           approved=approved, visits=visits, done=done,
+                           prev_id=ids[pos - 1] if pos else None,
+                           next_id=ids[pos + 1] if pos + 1 < len(ids) else None)
 
 
 # 2. Rank children -----------------------------------------------------------
@@ -231,7 +266,7 @@ def approve():
         word = {"approved": "approved. It is now on the field worker's list",
                 "rejected": "rejected", "undo": "set back to waiting"}[decision]
         flash(f"Visit for {sid} {word}.")
-    return redirect(request.form.get("next") or url_for("approvals"))
+    return back_to(url_for("approvals"))
 
 
 @app.route("/approvals")
@@ -365,7 +400,7 @@ def simulate():
     offset = int(db.get_settings()["day_offset"]) + 28
     db.set_setting("day_offset", offset)
     flash(f"Demo clock moved 4 weeks ahead. Today is now {nice_date(db.today())}.")
-    return redirect(request.form.get("next") or url_for("review"))
+    return back_to(url_for("review"))
 
 
 # Settings and fairness ------------------------------------------------------

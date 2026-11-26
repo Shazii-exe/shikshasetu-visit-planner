@@ -2,13 +2,12 @@
 {% block title %}Schools overview{% endblock %}
 {% block hero %}
 <section class="hero">
-  <div class="hero-blob b1" aria-hidden="true"></div>
   <div class="hero-inner">
-  <p class="hero-eyebrow">Step 1: Share visits</p>
-  <h1>Schools overview</h1>
-  <p class="hero-lead">We have 100 home visits this week. Schools that lose more school days get more visits.</p>
+  <p class="hero-eyebrow">{{ 'Step 1: Share visits' if role == 'coordinator' else 'Your schools' }}</p>
+  <h1>{{ 'Schools overview' if role == 'coordinator' else 'Where are you going today?' }}</h1>
+  <p class="hero-lead">{% if role == 'coordinator' %}We have 100 home visits this week. Schools that lose more school days get more visits. Tap a school to decide who gets one.{% else %}Tap a school to see the children you are cleared to visit there.{% endif %}</p>
   </div>
-  <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"/></svg>
+  <div class="hero-art" aria-hidden="true">{{ chibi('coordinator' if role == 'coordinator' else 'field', 104) }}{{ chibi('kid', 72, wave=False) }}{{ chibi('kid2', 60) }}</div>
 </section>
 {% endblock %}
 
@@ -30,15 +29,16 @@
     <span class="stat-num">{{ st.this_week|length }}</span>
     <span class="stat-sub">of 100 this week</span>
   </div>
-  <div class="stat">
+  {% if role == 'coordinator' %}<div class="stat">
     <span class="stat-label">Budget</span>
     <span class="stat-num">{{ st.money.budget|rupees }}</span>
     <span class="stat-sub">Spent {{ st.money.spent|rupees }}, left {{ st.money.left|rupees }}</span>
-  </div>
+  </div>{% endif %}
 </section>
 
+{% if role == 'coordinator' %}
 <div class="section-head">
-  <h2>Visits for each school</h2>
+  <h2>How the 100 visits are shared</h2>
   <button type="button" class="btn btn-secondary" data-toggle="math" aria-expanded="false" aria-controls="math">Show the math</button>
 </div>
 
@@ -72,23 +72,20 @@
   </table>
   </div>
 </section>
+{% endif %}
 
-<section class="school-grid" aria-label="Schools">
+<div class="section-title"><h2>Pick a school</h2><span class="count">10</span></div>
+<section class="tile-grid" aria-label="Schools">
   {% for c in cards %}
-  <article class="card school">
-    <header class="school-head">
-      <h3>School {{ c.id }}</h3>
-      <span class="quota"><span class="quota-num">{{ c.quota }}</span> visits</span>
-    </header>
-    <p class="school-att">Attendance <strong>{{ c.attendance }}%</strong></p>
-    <p class="sum-line">{{ c.enrolled }} students x {{ c.missed_pct }}% missed = <strong>{{ c.days_missed }} days missed</strong></p>
-    <div class="progress-label" id="prog-{{ c.id }}">{{ c.done }} done of {{ c.quota }}</div>
-    <div class="progress" role="progressbar" aria-labelledby="prog-{{ c.id }}" aria-valuemin="0" aria-valuemax="{{ c.quota }}" aria-valuenow="{{ c.done }}">
-      <span style="width: {{ (100 * c.done / c.quota) if c.quota else 0 }}%"></span>
-    </div>
-    <p class="note">Sample has {{ c.sample|length }} {{ 'child' if c.sample|length == 1 else 'children' }} here: {{ c.sample|join(', ') }}.
-      The other {{ c.quota - c.sample|length if c.quota > c.sample|length else 0 }} visits would go to children not in this demo.</p>
-  </article>
+  <a class="tile{% if c.high %} tile-high{% endif %}" href="{{ url_for('school_detail', sid=c.id) }}">
+    <span class="tile-head"><strong>School {{ c.id }}</strong>
+      {% if c.high %}<span class="chip chip-high">High risk</span>{% else %}<span class="chip chip-low">Calm</span>{% endif %}</span>
+    <span class="tile-art">{{ chibi(['kid', 'kid2', 'kid3'][loop.index0 % 3], 64, 'happy' if c.high else 'calm') }}</span>
+    <span class="tile-meta">{{ c.quota }} visits this week &middot; {{ c.attendance }}% attendance</span>
+    <span class="progress" role="progressbar" aria-label="School {{ c.id }}: {{ c.done }} of {{ c.quota }} visits done" aria-valuemin="0" aria-valuemax="{{ c.quota }}" aria-valuenow="{{ c.done }}"><span style="width: {{ (100 * c.done / c.quota) if c.quota else 0 }}%"></span></span>
+    <span class="tile-meta">{% if role == 'coordinator' %}{{ c.waiting }} waiting for a decision{% else %}{{ c.approved }} approved for you{% endif %}</span>
+    <span class="tile-go">{{ 'Open school' if role == 'coordinator' else 'See my visits' }}</span>
+  </a>
   {% endfor %}
 </section>
 {% endblock %}

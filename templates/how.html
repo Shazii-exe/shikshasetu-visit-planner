@@ -2,13 +2,12 @@
 {% block title %}How it works{% endblock %}
 {% block hero %}
 <section class="hero">
-  <div class="hero-blob b1" aria-hidden="true"></div>
   <div class="hero-inner">
   <p class="hero-eyebrow">Help</p>
   <h1>How it works</h1>
   <p class="hero-lead">A short guide for coordinators. No maths degree needed.</p>
   </div>
-  <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"/></svg>
+  <div class="hero-art" aria-hidden="true">{{ chibi('coordinator' if role == 'coordinator' else 'field', 104) }}{{ chibi('kid', 72, wave=False) }}{{ chibi('kid2', 60) }}</div>
 </section>
 {% endblock %}
 
@@ -16,6 +15,7 @@
 
 <div class="how-grid">
   <article class="card how">
+    {{ chibi('coordinator', 60) }}
     <span class="step-num big">1</span>
     <h2>Share the visits</h2>
     <p>We can do 100 home visits a week: 5 workers, 4 visits a day, 5 days. Each visit costs Rs 250, so the week costs Rs 25,000.</p>
@@ -24,6 +24,7 @@
   </article>
 
   <article class="card how">
+    {{ chibi('kid', 60) }}
     <span class="step-num big">2</span>
     <h2>Rank the children</h2>
     <p>Each child gets risk points from 0 to 100. Four things add points:</p>
@@ -37,6 +38,7 @@
   </article>
 
   <article class="card how">
+    {{ chibi('field', 60) }}
     <span class="step-num big">3</span>
     <h2>Decide and visit</h2>
     <p>The tool only suggests. Rules, in order:</p>
@@ -50,6 +52,7 @@
   </article>
 
   <article class="card how">
+    {{ chibi('kid2', 60) }}
     <span class="step-num big">4</span>
     <h2>Review</h2>
     <p>Field workers log what they found and why the child misses school. Four weeks later, the coordinator enters the new attendance to see if the visit helped.</p>

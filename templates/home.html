@@ -3,8 +3,6 @@
 
 {% block hero %}
 <section class="hero hero-home">
-  <div class="hero-blob b1" aria-hidden="true"></div>
-  <div class="hero-blob b2" aria-hidden="true"></div>
   <div class="hero-inner hero-split">
     <div>
       <p class="hero-eyebrow">For the field team of a school non-profit</p>
@@ -18,6 +16,7 @@
         {% endif %}
         <a class="btn btn-outline-light" href="{{ url_for('how') }}">How it works</a>
       </div>
+      <div class="hero-art home-art" aria-hidden="true">{{ chibi('coordinator', 92) }}{{ chibi('field', 92) }}{{ chibi('kid', 70, wave=False) }}{{ chibi('kid2', 62) }}{{ chibi('kid3', 66) }}</div>
     </div>
 
     <div class="hero-card" aria-label="This week at a glance">
@@ -38,7 +37,6 @@
       </div>
     </div>
   </div>
-  <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"/></svg>
 </section>
 {% endblock %}
 
@@ -50,30 +48,30 @@
     <p class="lead">The same simple loop, so anyone in the team can follow it and check it.</p>
   </div>
   <ol class="steps-row">
-    <li class="card step-card">
+    <li><a class="card step-card" href="{{ url_for('schools' if role == 'coordinator' else 'schools') }}">
       <span class="step-num big">1</span>
       <h3>Share the visits</h3>
       <p>Schools that lose more school days get more of the 100 visits. School {{ busiest[0] }} gets the most: {{ busiest[1] }}.</p>
-      {% if role == 'coordinator' %}<a class="arrow-link" href="{{ url_for('schools') }}">See the split</a>{% endif %}
-    </li>
-    <li class="card step-card">
+      <span class="arrow-link">Open</span>
+    </a></li>
+    <li><a class="card step-card" href="{{ url_for('ranking' if role == 'coordinator' else 'schools') }}">
       <span class="step-num big">2</span>
       <h3>Rank the children</h3>
       <p>Each child gets 0 to 100 risk points from attendance, test score, distance and past visits.</p>
-      {% if role == 'coordinator' %}<a class="arrow-link" href="{{ url_for('ranking') }}">See the ranking</a>{% endif %}
-    </li>
-    <li class="card step-card">
+      <span class="arrow-link">Open</span>
+    </a></li>
+    <li><a class="card step-card" href="{{ url_for('approvals' if role == 'coordinator' else 'todo') }}">
       <span class="step-num big">3</span>
       <h3>Decide and visit</h3>
       <p>{{ counts.get('visit', 0) }} children are suggested for a visit. A coordinator approves each one before anyone goes.</p>
-      {% if role == 'coordinator' %}<a class="arrow-link" href="{{ url_for('approvals') }}">Go to approvals</a>{% else %}<a class="arrow-link" href="{{ url_for('todo') }}">My visit list</a>{% endif %}
-    </li>
-    <li class="card step-card">
+      <span class="arrow-link">Open</span>
+    </a></li>
+    <li><a class="card step-card" href="{{ url_for('review' if role == 'coordinator' else 'schools') }}">
       <span class="step-num big">4</span>
       <h3>Review</h3>
       <p>{{ counts.get('rethink', 0) }} children had 2 visits that did not help. They get a rethink, not a third visit.</p>
-      {% if role == 'coordinator' %}<a class="arrow-link" href="{{ url_for('review') }}">Open the review</a>{% endif %}
-    </li>
+      <span class="arrow-link">Open</span>
+    </a></li>
   </ol>
 </section>
 
@@ -85,8 +83,9 @@
   </div>
   <div class="top-grid">
     {% for r in top %}
-    <article class="card top-card">
+    <a class="card top-card tile" href="{{ url_for('school_detail', sid=r.school) }}">
       <div class="top-card-head">
+        {{ chibi(kid_for(r.id), 46) }}
         <span class="rank-pill">#{{ r.rank }}</span>
         <h3>{{ r.id }}</h3>
         <span class="muted">School {{ r.school }}</span>
@@ -97,7 +96,7 @@
       </div>
       <p class="reason">{{ r.reason }}</p>
       <p class="action action-{{ r.action.code }}"><strong>{{ r.action.label }}</strong></p>
-    </article>
+    </a>
     {% endfor %}
   </div>
   <ul class="legend" aria-label="Bar colours">
@@ -116,17 +115,17 @@
   </div>
   <div class="trust-grid">
     <div class="trust">
-      <span class="trust-icon" aria-hidden="true">&#9878;</span>
+      {{ chibi('kid3', 72, 'calm') }}
       <h3>Fair inputs only</h3>
       <p>Only attendance, last test score, distance and past visits. No caste, religion or gender, ever.</p>
     </div>
     <div class="trust">
-      <span class="trust-icon" aria-hidden="true">&#9995;</span>
+      {{ chibi('coordinator', 72) }}
       <h3>A person decides</h3>
       <p>The tool suggests. Nobody is visited until a coordinator presses Approve.</p>
     </div>
     <div class="trust">
-      <span class="trust-icon" aria-hidden="true">&#10003;</span>
+      {{ chibi('field', 72) }}
       <h3>Steady results</h3>
       <p>We tried {{ stability.total_runs }} different weight sets. {{ stability.always|join(', ') }} stayed in the top {{ stability.n }} every time.</p>
     </div>

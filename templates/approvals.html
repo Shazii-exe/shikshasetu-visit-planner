@@ -3,13 +3,12 @@
 {% set next_url = url_for('approvals') %}
 {% block hero %}
 <section class="hero">
-  <div class="hero-blob b1" aria-hidden="true"></div>
   <div class="hero-inner">
   <p class="hero-eyebrow">Step 3: Decide and visit</p>
   <h1>Approvals</h1>
   <p class="hero-lead">Every visit needs a person to say yes before it happens. Only children in the visit queue are shown here.</p>
   </div>
-  <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"/></svg>
+  <div class="hero-art" aria-hidden="true">{{ chibi('coordinator' if role == 'coordinator' else 'field', 104) }}{{ chibi('kid', 72, wave=False) }}{{ chibi('kid2', 60) }}</div>
 </section>
 {% endblock %}
 
@@ -24,13 +23,14 @@
 </section>
 
 {% if not queue %}
-  <p class="card">Nobody is in the visit queue right now.</p>
+  <div class="card empty">{{ chibi('coordinator', 80, 'calm') }}<p>Nobody is in the visit queue right now.</p></div>
 {% endif %}
 <ul class="approve-list">
 {% for r in queue %}
   <li class="card approve-row">
-    <div>
-      <h2 class="child-id">#{{ r.rank }} {{ r.id }} <span class="muted">School {{ r.school }}</span></h2>
+    {{ chibi(kid_for(r.id), 64) }}
+    <div class="kid-main">
+      <h2 class="child-id">#{{ r.rank }} {{ r.id }} <a class="muted child-link" href="{{ url_for('school_detail', sid=r.school) }}">School {{ r.school }}</a></h2>
       <p><span class="chip chip-{{ r.group|lower }}">{{ r.group }} risk</span> <strong>{{ r.score }} points</strong></p>
       <p class="reason">{{ r.reason }}</p>
     </div>

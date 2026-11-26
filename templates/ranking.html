@@ -12,13 +12,12 @@
 
 {% block hero %}
 <section class="hero">
-  <div class="hero-blob b1" aria-hidden="true"></div>
   <div class="hero-inner">
   <p class="hero-eyebrow">Step 2: Rank children</p>
   <h1>Who needs a visit first?</h1>
   <p class="hero-lead">Each child gets risk points from 0 to 100. More points means more worry. The tool suggests; a person decides.</p>
   </div>
-  <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"/></svg>
+  <div class="hero-art" aria-hidden="true">{{ chibi('coordinator' if role == 'coordinator' else 'field', 104) }}{{ chibi('kid', 72, wave=False) }}{{ chibi('kid2', 60) }}</div>
 </section>
 {% endblock %}
 
@@ -63,8 +62,8 @@
 
     <div class="rank-body">
       <div class="rank-top">
-        <h2 class="child-id">{{ r.id }}</h2>
-        <span class="muted">School {{ r.school }}</span>
+        {{ chibi(kid_for(r.id), 48) }}<h2 class="child-id">{{ r.id }}</h2>
+        <a class="muted child-link" href="{{ url_for('school_detail', sid=r.school) }}">School {{ r.school }}</a>
         <span class="chip chip-{{ r.group|lower }}">{{ r.group }} risk</span>
         {% if r.inside_quota %}<span class="tag">Inside School {{ r.school }} quota ({{ r.queue_position }} of {{ st.quotas[r.school] }})</span>{% endif %}
         {% if r.inside_quota == False %}<span class="tag tag-warn">Below School {{ r.school }} quota line</span>{% endif %}

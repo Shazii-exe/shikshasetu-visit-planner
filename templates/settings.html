@@ -2,13 +2,12 @@
 {% block title %}Settings and fairness{% endblock %}
 {% block hero %}
 <section class="hero">
-  <div class="hero-blob b1" aria-hidden="true"></div>
   <div class="hero-inner">
   <p class="hero-eyebrow">Step 4: Review</p>
   <h1>Settings and fairness</h1>
   <p class="hero-lead">Try different weights and watch the ranking change. Then check if the ranking is steady and fair.</p>
   </div>
-  <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"/></svg>
+  <div class="hero-art" aria-hidden="true">{{ chibi('coordinator' if role == 'coordinator' else 'field', 104) }}{{ chibi('kid', 72, wave=False) }}{{ chibi('kid2', 60) }}</div>
 </section>
 {% endblock %}
 

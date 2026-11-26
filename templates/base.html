@@ -6,57 +6,56 @@
   <title>{% block title %}ShikshaSetu Visit Planner{% endblock %} | ShikshaSetu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Domine:wght@500;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=5) }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='motion.css', v=5) }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='site.css', v=5) }}">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=6) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='motion.css', v=6) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='theme.css', v=6) }}">
   <script>document.documentElement.classList.add("js");</script>
 </head>
-<body class="page-{{ request.endpoint }}">
+<body class="page-{{ request.endpoint }} role-{{ role }}">
 <a class="skip" href="#main">Skip to content</a>
 {% set ep = request.endpoint %}
-{% macro link(endpoint, label, num=None) %}
-  <a href="{{ url_for(endpoint) }}" class="nav-link{% if ep == endpoint %} active{% endif %}" {% if ep == endpoint %}aria-current="page"{% endif %}>{% if num %}<span class="nav-num" aria-hidden="true">{{ num }}</span>{% endif %}{{ label }}</a>
+{% macro link(endpoint, label, ico, also=[]) %}
+  {% set on = ep == endpoint or ep in also %}
+  <a href="{{ url_for(endpoint) }}" class="side-link{% if on %} active{% endif %}" {% if on %}aria-current="page"{% endif %}>{{ icon(ico) }}<span>{{ label }}</span></a>
 {% endmacro %}
 
-<div class="announce">
-  <div class="announce-inner">
-    <span class="badge-demo">Demo data, synthetic</span>
-    <span>Demo date: <strong>{{ demo_today|nice_date }}</strong></span>
-    <form method="post" action="{{ url_for('reset_demo') }}">
-      <button type="submit" class="link-btn">Reset demo</button>
-    </form>
-  </div>
-</div>
-
-<header class="site-header">
-  <div class="header-inner">
-    <a class="brand" href="{{ url_for('home') }}">
-      <span class="brand-mark" aria-hidden="true">S</span>
-      <span class="brand-text"><strong>ShikshaSetu</strong><small>Visit Planner</small></span>
+<div class="app">
+  <aside class="side" id="side">
+    <a class="side-brand" href="{{ url_for('home') }}">
+      {{ chibi('coordinator' if role == 'coordinator' else 'field', 44) }}
+      <span><strong>ShikshaSetu</strong><small>Visit planner</small></span>
     </a>
 
-    <nav class="site-nav" aria-label="Main">
+    <nav class="side-nav" aria-label="Main">
+      {{ link('home', 'Home', 'home') }}
+      {{ link('schools', 'Schools', 'school', ['school_detail']) }}
       {% if role == 'coordinator' %}
-        {{ link('schools', 'Share visits', 1) }}
-        {{ link('ranking', 'Rank children', 2) }}
-        {{ link('approvals', 'Decide', 3) }}
-        <details class="nav-drop{% if ep in ['visit_log', 'review', 'settings'] %} active{% endif %}">
-          <summary class="nav-link"><span class="nav-num" aria-hidden="true">4</span>Review</summary>
-          <div class="drop-menu">
-            <a href="{{ url_for('visit_log') }}" {% if ep == 'visit_log' %}aria-current="page"{% endif %}><strong>Visit log</strong><span>Every visit, with CSV download</span></a>
-            <a href="{{ url_for('review') }}" {% if ep == 'review' %}aria-current="page"{% endif %}><strong>Rethink and follow-up</strong><span>When visits are not working</span></a>
-            <a href="{{ url_for('settings') }}" {% if ep == 'settings' %}aria-current="page"{% endif %}><strong>Settings and fairness</strong><span>Weights, stability, distance check</span></a>
-          </div>
-        </details>
+        <p class="side-group">Plan</p>
+        {{ link('ranking', 'Who needs a visit', 'list') }}
+        {{ link('approvals', 'Approvals', 'check') }}
+        <p class="side-group">Review</p>
+        {{ link('visit_log', 'Visit log', 'book') }}
+        {{ link('review', 'Rethink and follow-up', 'refresh') }}
+        {{ link('settings', 'Settings and fairness', 'sliders') }}
       {% else %}
-        {{ link('todo', 'My visit list') }}
-        {{ link('log_visit', 'Log a visit') }}
+        <p class="side-group">My day</p>
+        {{ link('todo', 'My visit list', 'pin') }}
+        {{ link('log_visit', 'Log a visit', 'pencil') }}
       {% endif %}
-      {{ link('how', 'How it works') }}
+      <p class="side-group">Help</p>
+      {{ link('how', 'How it works', 'help') }}
     </nav>
 
-    <div class="header-tools">
+    <div class="side-foot">
+      <span class="badge-demo">Demo data, synthetic</span>
+      <p>No real children or schools. A person approves every visit.</p>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button type="button" class="side-toggle" aria-controls="side" aria-expanded="false" aria-label="Open menu">{{ icon('list', 22) }}</button>
       <form method="post" action="{{ url_for('switch_role') }}" class="role-switch">
         <span class="sr-only" id="role-label">Viewing as</span>
         <div role="group" aria-labelledby="role-label" class="role-seg">
@@ -66,55 +65,29 @@
           {% endfor %}
         </div>
       </form>
-    </div>
-  </div>
-</header>
+      <div class="topbar-right">
+        <span class="today">Demo date <strong>{{ demo_today|nice_date }}</strong></span>
+        <form method="post" action="{{ url_for('reset_demo') }}">
+          <button type="submit" class="link-btn">Reset demo</button>
+        </form>
+      </div>
+    </header>
 
-<main id="main" tabindex="-1">
-  {% block hero %}{% endblock %}
-  <div class="wrap">
-    {% with messages = get_flashed_messages() %}
-      {% if messages %}
-        <div class="flash" role="status">
-          {% for m in messages %}<p>{{ m }}</p>{% endfor %}
-        </div>
-      {% endif %}
-    {% endwith %}
-    {% block content %}{% endblock %}
-  </div>
-</main>
-
-<footer class="site-footer">
-  <div class="footer-inner">
-    <div>
-      <p class="footer-brand">ShikshaSetu Visit Planner</p>
-      <p>A demo for the Veltris Vertical AI Academy case study, Challenge A.</p>
-      <p><span class="badge-demo">Demo data, synthetic</span> No real children or schools.</p>
-    </div>
-    <div>
-      <p class="footer-head">Promises</p>
-      <ul>
-        <li>No caste, religion or gender data is used anywhere.</li>
-        <li>A person approves every visit.</li>
-        <li>Every number can be checked by hand.</li>
-      </ul>
-    </div>
-    <div>
-      <p class="footer-head">Explore</p>
-      <ul class="footer-links">
-        <li><a href="{{ url_for('home') }}">Home</a></li>
-        {% if role == 'coordinator' %}
-        <li><a href="{{ url_for('ranking') }}">Who needs a visit</a></li>
-        <li><a href="{{ url_for('settings') }}">Fairness checks</a></li>
-        {% else %}
-        <li><a href="{{ url_for('todo') }}">My visit list</a></li>
+    <main id="main" tabindex="-1">
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div class="flash" role="status">
+            {{ chibi('kid', 40, 'wow') }}
+            <div>{% for m in messages %}<p>{{ m }}</p>{% endfor %}</div>
+          </div>
         {% endif %}
-        <li><a href="{{ url_for('how') }}">How it works</a></li>
-      </ul>
-    </div>
+      {% endwith %}
+      {% block hero %}{% endblock %}
+      {% block content %}{% endblock %}
+    </main>
   </div>
-</footer>
+</div>
 {% block scripts %}{% endblock %}
-<script src="{{ url_for('static', filename='app.js', v=5) }}"></script>
+<script src="{{ url_for('static', filename='app.js', v=6) }}"></script>
 </body>
 </html>

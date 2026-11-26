@@ -2,13 +2,12 @@
 {% block title %}Rethink and follow-up{% endblock %}
 {% block hero %}
 <section class="hero">
-  <div class="hero-blob b1" aria-hidden="true"></div>
   <div class="hero-inner">
   <p class="hero-eyebrow">Step 4: Review</p>
   <h1>Rethink and follow-up</h1>
   <p class="hero-lead">Visits are not always the answer. Here we check which children need a different plan, and whether visits are working.</p>
   </div>
-  <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"/></svg>
+  <div class="hero-art" aria-hidden="true">{{ chibi('coordinator' if role == 'coordinator' else 'field', 104) }}{{ chibi('kid', 72, wave=False) }}{{ chibi('kid2', 60) }}</div>
 </section>
 {% endblock %}
 
@@ -21,7 +20,7 @@
   {% for r in rethink %}
     {% set s = r.student %}
     <article class="card rethink">
-      <h3 class="child-id">{{ r.id }} <span class="muted">School {{ r.school }}</span></h3>
+      <h3 class="child-id">{{ r.id }} <a class="muted child-link" href="{{ url_for('school_detail', sid=r.school) }}">School {{ r.school }}</a></h3>
       <p><span class="chip chip-{{ r.group|lower }}">{{ r.group }} risk</span> <strong>{{ r.score }} points</strong></p>
       <p>{{ s.past_visits }} visits so far, attendance still {{ s.attendance }}%.</p>
       <p class="label-strong">Questions for the review:</p>
@@ -50,7 +49,7 @@
   <div class="two-col">
     {% for d in due %}
     <form method="post" action="{{ url_for('record_check') }}" class="card check-card">
-      <h3 class="child-id">{{ d.student.id }} <span class="muted">School {{ d.student.school }}</span></h3>
+      <h3 class="child-id">{{ d.student.id }} <a class="muted child-link" href="{{ url_for('school_detail', sid=d.student.school) }}">School {{ d.student.school }}</a></h3>
       <p>Visited on {{ d.last_visit|nice_date }}. Attendance before: <strong>{{ d.student.attendance }}%</strong></p>
       <input type="hidden" name="student_id" value="{{ d.student.id }}">
       <div class="field">

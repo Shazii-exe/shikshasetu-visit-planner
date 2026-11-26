@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}School {{ school.id }}{% endblock %}
+{% set next_url = url_for('school_detail', sid=school.id) %}
+{% set coord = role == 'coordinator' %}
+
+{% block hero %}
+<div class="crumbs">
+  <a href="{{ url_for('schools') }}">&larr; All schools</a>
+  <div class="pager">
+    {% if prev_id %}<a class="btn btn-secondary" href="{{ url_for('school_detail', sid=prev_id) }}">School {{ prev_id }}</a>{% endif %}
+    {% if next_id %}<a class="btn btn-secondary" href="{{ url_for('school_detail', sid=next_id) }}">School {{ next_id }} &rarr;</a>{% endif %}
+  </div>
+</div>
+<section class="hero">
+  <div class="hero-inner">
+    <p class="hero-eyebrow">{{ 'Coordinator view: decide who gets a visit' if coord else 'Field worker view: where to go' }}</p>
+    <h1>School {{ school.id }}</h1>
+    <p class="hero-lead">
+      {% if coord %}{{ school.enrolled }} students, {{ school.attendance }}% attendance. This school gets {{ split.quota }} of the 100 visits this week.
+      {% else %}{{ approved|length }} approved {{ 'visit' if approved|length == 1 else 'visits' }} waiting for you here, nearest home first.{% endif %}
+    </p>
+  </div>
+  <div class="hero-art" aria-hidden="true">{{ chibi('coordinator' if coord else 'field', 104) }}{{ chibi('kid3', 70) }}</div>
+</section>
+{% endblock %}
+
+{% block content %}
+{% if coord %}
+<section class="stats" aria-label="School {{ school.id }} in numbers">
+  <div class="stat"><span class="stat-label">Visits this week</span><span class="stat-num">{{ split.quota }}</span><span class="stat-sub">{{ done }} done so far</span></div>
+  <div class="stat"><span class="stat-label">Attendance</span><span class="stat-num">{{ school.attendance }}%</span><span class="stat-sub">{{ split.days_missed }} school days missed a day</span></div>
+  <div class="stat"><span class="stat-label">Waiting for you</span><span class="stat-num">{{ rows|selectattr('action.code', 'equalto', 'visit')|rejectattr('approval')|list|length }}</span><span class="stat-sub">children to approve or reject</span></div>
+  <div class="stat"><span class="stat-label">Visits logged</span><span class="stat-num">{{ visits|length }}</span><span class="stat-sub">at this school, all time</span></div>
+</section>
+
+<div class="section-title"><h2>Children in this school</h2><span class="count">{{ rows|length }}</span></div>
+{% for r in rows %}
+  {% set s = r.student %}
+  <article class="card kid-row">
+    {{ chibi(kid_for(r.id), 58, 'calm' if r.group == 'Low' else 'happy') }}
+    <div class="kid-main">
+      <h3>{{ r.id }} <span class="chip chip-{{ r.group|lower }}">{{ r.group }} risk</span></h3>
+      <p class="facts"><span>Rank <b>#{{ r.rank }}</b></span><span>Attendance <b>{{ s.attendance }}%</b></span><span>Last test <b>{{ s.prev_score }}</b></span><span>Distance <b>{{ s.distance_km }} km</b></span><span>Past visits <b>{{ s.past_visits }}</b></span></p>
+      <p>{{ r.reason }}</p>
+      <p class="action action-{{ r.action.code }}"><strong>Suggested: {{ r.action.label }}.</strong></p>
+    </div>
+    <div class="kid-side">
+      <span class="kid-score">{{ r.score }} <small class="muted">points</small></span>
+      {% include "_approval.html" %}
+    </div>
+  </article>
+{% else %}
+  <div class="card empty">{{ chibi('kid', 70) }}<p>No children from School {{ school.id }} are in the demo data. Its {{ split.quota }} visits would go to children outside the sample.</p></div>
+{% endfor %}
+<p class="note"><a href="{{ url_for('ranking', school=school.id) }}">See School {{ school.id }} in the full ranking, with its quota line</a></p>
+
+{% else %}
+<div class="section-title"><h2>My visits here</h2><span class="count">{{ approved|length }}</span></div>
+{% for r in approved %}
+  {% set s = r.student %}
+  <article class="card kid-row">
+    {{ chibi(kid_for(r.id), 58) }}
+    <div class="kid-main">
+      <h3>{{ r.id }} <span class="chip chip-{{ r.group|lower }}">{{ r.group }} risk</span></h3>
+      <p class="facts"><span>Distance <b>{{ s.distance_km }} km</b></span><span>Attendance <b>{{ s.attendance }}%</b></span><span>Past visits <b>{{ s.past_visits }}</b></span><span>Approved <b>{{ r.approval.decided_on|nice_date }}</b></span></p>
+      <p>{{ r.reason }}</p>
+    </div>
+    <div class="kid-side">
+      <a class="btn btn-green" href="{{ url_for('log_visit', child=r.id) }}">Log this visit</a>
+    </div>
+  </article>
+{% else %}
+  <div class="card empty">{{ chibi('field', 80, 'calm') }}<h3>No visits here yet</h3><p>When the coordinator approves a child from School {{ school.id }}, they show up here.</p></div>
+{% endfor %}
+{% endif %}
+
+<div class="section-title"><h2>{{ 'Visits logged at this school' if coord else 'Visits already done here' }}</h2><span class="count">{{ visits|length }}</span></div>
+{% if visits %}
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th scope="col">Date</th><th scope="col">Child</th><th scope="col">Found at home</th><th scope="col">Reason</th><th scope="col">Action taken</th><th scope="col">Follow-up</th></tr></thead>
+    <tbody>
+    {% for v in visits %}
+      <tr><td>{{ v.visit_date|nice_date }}</td><td>{{ v.student_id }}</td><td>{{ 'Yes' if v.found_home else 'No' }}</td><td>{{ reasons[v.reason] }}</td><td>{{ v.action_taken }}</td><td>{{ 'Yes' if v.follow_up else 'No' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="info">No visits logged at School {{ school.id }} yet.</p>
+{% endif %}
+{% endblock %}

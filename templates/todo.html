@@ -2,13 +2,12 @@
 {% block title %}My visit list{% endblock %}
 {% block hero %}
 <section class="hero">
-  <div class="hero-blob b1" aria-hidden="true"></div>
   <div class="hero-inner">
   <p class="hero-eyebrow">Step 3: Decide and visit</p>
   <h1>My visit list</h1>
   <p class="hero-lead">These visits are approved by the coordinator. Highest risk first.</p>
   </div>
-  <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"/></svg>
+  <div class="hero-art" aria-hidden="true">{{ chibi('coordinator' if role == 'coordinator' else 'field', 104) }}{{ chibi('kid', 72, wave=False) }}{{ chibi('kid2', 60) }}</div>
 </section>
 {% endblock %}
 
@@ -16,6 +15,7 @@
 
 {% if not approved %}
   <div class="card empty">
+    {{ chibi('field', 90, 'calm') }}
     <h2>No approved visits yet</h2>
     <p>Ask the coordinator to approve visits on the Ranking or Approvals page. Then they will show up here.</p>
   </div>
@@ -25,8 +25,9 @@
 {% for r in approved %}
   {% set s = r.student %}
   <li class="card todo">
-    <div class="todo-main">
-      <h2 class="child-id">{{ r.id }} <span class="muted">School {{ r.school }}</span></h2>
+    {{ chibi(kid_for(r.id), 64) }}
+    <div class="todo-main kid-main">
+      <h2 class="child-id">{{ r.id }} <a class="muted child-link" href="{{ url_for('school_detail', sid=r.school) }}">School {{ r.school }}</a></h2>
       <p><span class="chip chip-{{ r.group|lower }}">{{ r.group }} risk</span> Approved on {{ r.approval.decided_on|nice_date }}</p>
       <dl class="inputs">
         <div><dt>Distance</dt><dd>{{ s.distance_km }} km</dd></div>
