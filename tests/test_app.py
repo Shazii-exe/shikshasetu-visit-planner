@@ -120,3 +120,26 @@ def test_every_page_has_chibis_and_sidebar(client):
     for page in PAGES + ["/schools/5"]:
         html = client.get(page).get_data(as_text=True)
         assert 'class="side"' in html and "chibi" in html, page
+
+
+def test_approval_survives_role_switch_and_app_restart(client):
+    client.post("/approve", data={"student_id": "ST012", "decision": "approved"})
+    as_role(client, "field")
+    assert "ST012" in client.get("/todo").get_data(as_text=True)
+    # Vercel can start a fresh copy of the app: forget everything held in memory.
+    db._ready = False
+    assert "ST012" in client.get("/todo").get_data(as_text=True)
+    as_role(client, "coordinator")
+    assert "Approved on" in client.get("/approvals").get_data(as_text=True)
+
+
+def test_each_visitor_has_a_private_demo(client):
+    client.post("/approve", data={"student_id": "ST012", "decision": "approved"})
+    with webapp.app.test_client() as other:
+        other.post("/role", data={"role": "field"})
+        assert "ST012" not in other.get("/todo").get_data(as_text=True)
+        assert "No approved visits yet" in other.get("/todo").get_data(as_text=True)
+    as_role(client, "field")
+    assert "ST012" in client.get("/todo").get_data(as_text=True)
+    client.post("/reset")
+    assert "No approved visits yet" in client.get("/todo").get_data(as_text=True)

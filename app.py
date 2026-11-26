@@ -7,6 +7,7 @@ No scoring maths happens here.
 import csv
 import io
 import os
+import uuid
 from datetime import date, timedelta
 from decimal import Decimal
 from functools import wraps
@@ -123,8 +124,11 @@ def row_json(r):
 
 
 @app.before_request
-def make_sure_db_exists():
-    """Recreate the demo database if the host cleared it (Vercel's /tmp can be wiped)."""
+def pick_this_visitors_demo():
+    """Give each visitor a private demo (kept in their cookie) and make sure the tables exist."""
+    if "demo" not in session:
+        session["demo"] = uuid.uuid4().hex
+    db.use_demo(session["demo"])
     db.ensure()
 
 
@@ -483,8 +487,6 @@ def api_ranking():
 def how():
     return render_template("how.html", st=current_state(), quotas=scoring.school_quotas(data.SCHOOLS))
 
-
-db.ensure()
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
